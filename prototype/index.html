@@ -13,9 +13,12 @@
 </head>
 <body>
   <div id="app" class="app-shell" role="application" aria-label="SPADA UNS Mobile Prototype"></div>
-  <div id="overlay-root"></div>
+  <dialog id="app-overlay-dialog" class="app-overlay-dialog" aria-label="Menu SPADA">
+    <div id="overlay-root"></div>
+  </dialog>
   <div id="toast-root" aria-live="polite"></div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="js/data.js"></script>
   <script src="js/state.js"></script>
   <script src="js/app.js"></script>

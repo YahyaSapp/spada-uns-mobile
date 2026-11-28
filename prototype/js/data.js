@@ -78,30 +78,34 @@ window.SPADA_DATA = {
       prototypeFullAccess: true,
       accessType: "enrolled",
       enrollmentKey: null,
-      activeTopic: "Pertemuan 3 · Prinsip Usability",
-      totalMaterials: 6,
+      activeTopic: "Pertemuan 3 · From User Needs to Design",
+      totalMaterials: 5,
       meetings: [
         {
           id: "m1",
           num: "01",
-          title: "Pengantar IMK",
-          completedByDefault: true,
+          title: "Pengenalan Human-Computer Interaction (HCI)",
+          completedByDefault: false,
+          expandedByDefault: true,
           materials: [
             {
-              id: "imk-m1-ppt",
-              type: "PPT",
-              singlePage: true,
-              title: "Konsep Dasar Interaksi Manusia & Komputer",
-              fileName: "Slide_Pertemuan_1_Pengantar_IMK.pptx",
-              meta: "PPT · Ringkasan Pertemuan 1",
-              size: "1.4 MB",
+              id: "imk-m1-video",
+              type: "Video",
+              isT2Target: true,
+              title: "Pengenalan Human-Computer Interaction (HCI)",
+              fileName: "01. Pengenalan Human-Computer Interaction (HCI).mp4",
+              videoUrl: "assets/materi/01-pengenalan-hci.mp4",
+              meta: "Video MP4 · 16.4 MB",
+              durationSeconds: 0,
+              durationLabel: "MP4",
               meetingLabel: "Pertemuan 1",
               courseLabel: "Interaksi Manusia & Komputer",
               lecturer: "Rini Anggrainingsih",
-              paragraphs: [
-                "Interaksi Manusia & Komputer (IMK) mempelajari bagaimana manusia berinteraksi dengan sistem digital agar setiap tugas dapat diselesaikan secara efektif, efisien, dan nyaman. Pada konteks layanan akademik seperti SPADA UNS, fokus perancangan bukan sekadar kelengkapan fitur, melainkan memastikan mahasiswa dapat langsung menemukan materi, mengumpulkan tugas, serta mengerjakan kuis tanpa kebingungan di layar ponsel.",
-                "Tiga pilar utama usability menjadi tolok ukur keberhasilan rancangan antarmuka mobile: efektivitas (ketepatan menyelesaikan tugas), efisiensi (pendeknya jumlah langkah menuju tujuan), dan kepuasan pengguna (tampilan tenang, rapi, dan mudah dipindai).",
-                "Pada versi mobile SPADA UNS, penyederhanaan dilakukan dengan memisahkan secara tegas kelas yang diikuti, pencarian materi pada kelas sendiri, daftar tugas aktif yang mudah dibedakan statusnya, serta kartu bukti pengumpulan yang langsung muncul setelah unggah berkas berhasil."
+              description: "Video kuliah pengenalan Human-Computer Interaction (HCI): mengapa desain berpusat pada pengguna penting dan bagaimana ruang lingkup IMK pada aplikasi modern.",
+              chapters: [
+                { time: 0, label: "00:00", title: "Pengenalan HCI & tujuan pembelajaran" },
+                { time: 60, label: "01:00", title: "Mengapa usability penting bagi pengguna" },
+                { time: 120, label: "02:00", title: "Ruang lingkup interaksi manusia & sistem" }
               ]
             },
             {
@@ -110,7 +114,7 @@ window.SPADA_DATA = {
               singlePage: true,
               title: "Silabus & Rencana Pembelajaran IMK",
               fileName: "RPS_IMK_Semester5_UNS.pdf",
-              meta: "PDF · 4 halaman",
+              meta: "PDF · Ringkasan RPS",
               size: "820 KB",
               meetingLabel: "Pertemuan 1",
               courseLabel: "Interaksi Manusia & Komputer",
@@ -118,7 +122,7 @@ window.SPADA_DATA = {
               paragraphs: [
                 "Mata kuliah Interaksi Manusia & Komputer (TIF305 — Kelas A, pengampu Rini Anggrainingsih) membekali mahasiswa S1 Informatika UNS Semester 5 dengan kemampuan meriset kebutuhan pengguna, menyusun arsitektur informasi, membangun prototipe antarmuka mobile, dan mengevaluasi kegunaannya melalui pengujian langsung.",
                 "Komponen penilaian terdiri atas tugas proyek riset dan audit usability (35%), kuis dan partisipasi perkuliahan (25%), serta proyek akhir perancangan ulang antarmuka aplikasi mobile berbasis data wawancara mahasiswa (40%).",
-                "Rangkaian materi disusun berurutan dari pengantar IMK dan pemetaan masalah pengguna (Pertemuan 1–2), prinsip usability serta evaluasi heuristik Nielsen (Pertemuan 3), hingga teknik evaluasi prototipe memakai instrumen terukur (Pertemuan 4)."
+                "Rangkaian materi disusun berurutan dari Pengenalan HCI (Pertemuan 1), Memahami Pengguna (Pertemuan 2), From User Needs to Design (Pertemuan 3), hingga HCI Design Process (Pertemuan 4)."
               ]
             }
           ]
@@ -135,7 +139,7 @@ window.SPADA_DATA = {
               singlePage: true,
               title: "Panduan Wawancara & Pemetaan Kebutuhan",
               fileName: "Panduan_Riset_Pengguna_IMK.pdf",
-              meta: "PDF · 6 halaman",
+              meta: "PDF · Ringkasan Panduan",
               size: "1.1 MB",
               meetingLabel: "Pertemuan 2",
               courseLabel: "Interaksi Manusia & Komputer",
@@ -151,102 +155,46 @@ window.SPADA_DATA = {
         {
           id: "m3",
           num: "03",
-          title: "Prinsip Usability & Evaluasi Heuristik",
+          title: "From User Needs to Design",
           completedByDefault: false,
           expandedByDefault: true,
           materials: [
             {
               id: "imk-m3-ppt",
               type: "PPT",
-              singlePage: false,
               isT1Target: true,
-              title: "Slide Usability & Heuristik",
-              fileName: "Slide_Pertemuan_3.pptx",
-              meta: "PPT · 5 slide",
-              size: "1.8 MB",
+              title: "From User Needs to Design",
+              fileName: "3_From User needs to Design-ra.pptx",
+              pdfUrl: "assets/materi/03-from-user-needs-to-design.pdf",
+              downloadUrl: "assets/materi/03-from-user-needs-to-design.pptx",
+              pageCount: 68,
+              meta: "PPT · 68 slide",
+              size: "1.2 MB",
               meetingLabel: "Pertemuan 3",
               courseLabel: "Interaksi Manusia & Komputer",
-              lecturer: "Rini Anggrainingsih",
-              slides: [
-                {
-                  heading: "Pengantar Evaluasi Heuristik Mobile",
-                  paragraphs: [
-                    "Evaluasi heuristik adalah metode inspeksi cepat untuk menemukan masalah kegunaan pada antarmuka mobile sebelum prototipe diuji langsung oleh mahasiswa. Pendekatan ini memadukan 10 Heuristik Jakob Nielsen dengan prinsip navigasi mobile Huang & Benyoucef.",
-                    "Pada pertemuan ini, fokus utama diarahkan pada empat alur harian mahasiswa di SPADA UNS: akses materi kuliah (PPT & video), pengenalan status kelas, pengumpulan tugas tanpa form berbelit, serta pengerjaan kuis di layar sempit."
-                  ]
-                },
-                {
-                  heading: "Visibility of System Status & Istilah Akademik",
-                  paragraphs: [
-                    "Sistem wajib selalu memberi tahu kondisi proses secara jelas dan tepat waktu — misalnya menampilkan progres persentase unggah berkas serta kartu bukti pengiriman segera setelah berkas diterima.",
-                    "Selain itu, gunakan istilah akademik yang akrab bagi mahasiswa UNS (Kelas saya, Cari materi, Tugas, Bukti pengumpulan) alih-alih istilah teknis bawaan LMS yang membingungkan."
-                  ]
-                },
-                {
-                  heading: "Hierarki Informasi & Area Sentuh Mobile",
-                  paragraphs: [
-                    "Di layar selebar 390px, setiap elemen interaktif utama seperti tombol aksi, tab navigasi, dan pilihan jawaban kuis disarankan memiliki tinggi area sentuh minimal 44px agar nyaman diketuk dengan ibu jari.",
-                    "Daftar pertemuan sebaiknya dikemas dalam accordion ringkas sehingga mahasiswa tidak perlu melakukan scroll terlalu panjang hanya untuk membuka materi minggu aktif."
-                  ]
-                },
-                {
-                  heading: "Pencegahan & Pemulihan Error Unggah Berkas",
-                  paragraphs: [
-                    "Aturan berkas (format .pdf, batas 1 berkas, ukuran maks. 20 MB) harus tampil jelas di bagian atas halaman tugas sebelum mahasiswa memilih file.",
-                    "Apabila berkas yang dipilih melanggar aturan, pesan error harus menjelaskan penyebab spesifik secara ramah sekaligus langsung menyediakan tombol Ganti berkas di tempat yang sama."
-                  ]
-                },
-                {
-                  heading: "Kenyamanan Membaca & Navigasi Kuis di Ponsel",
-                  paragraphs: [
-                    "Soal studi kasus panjang membutuhkan ukuran huruf 14px ke atas dengan jarak antarbaris lega (line-height 1.55) agar nyaman dibaca tanpa perlu memperbesar layar.",
-                    "Penyediaan drawer Nomor soal dan layar Tinjauan jawaban sebelum pengiriman akhir membantu mahasiswa memastikan seluruh soal pilihan ganda maupun esai telah terjawab lengkap."
-                  ]
-                }
-              ]
-            },
-            {
-              id: "imk-m3-video",
-              type: "Video",
-              isT2Target: true,
-              title: "Studi kasus mobile usability",
-              fileName: "Video_Pembahasan_Mobile_Usability.mp4",
-              meta: "Video · 12:40",
-              durationSeconds: 760,
-              durationLabel: "12:40",
-              meetingLabel: "Pertemuan 3",
-              courseLabel: "Interaksi Manusia & Komputer",
-              lecturer: "Rini Anggrainingsih",
-              description: "Evaluasi alur pencarian materi, unggah tugas, dan pengerjaan kuis pada layar ponsel bersama Rini Anggrainingsih.",
-              chapters: [
-                { time: 0, label: "00:00", title: "Masalah navigasi LMS di ponsel" },
-                { time: 250, label: "04:10", title: "Hierarki tugas & umpan balik unggah" },
-                { time: 525, label: "08:45", title: "Keterbacaan soal kuis layar kecil" }
-              ]
+              lecturer: "Rini Anggrainingsih"
             }
           ]
         },
         {
           id: "m4",
           num: "04",
-          title: "Evaluasi antarmuka",
+          title: "HCI Design Process",
           completedByDefault: false,
           materials: [
             {
               id: "imk-m4-pdf",
               type: "PDF",
-              singlePage: true,
-              title: "Instrumen Evaluasi Kumar & Chand (Skala 1–4)",
-              fileName: "Instrumen_Evaluasi_Prototipe_V1.pdf",
-              meta: "PDF · 5 halaman",
-              size: "960 KB",
+              title: "HCI Design Process (Combined & Redesigned)",
+              fileName: "4_HCI_Design_Process_Combined_Redesigned-ra.pdf",
+              pdfUrl: "assets/materi/04-hci-design-process.pdf",
+              downloadUrl: "assets/materi/04-hci-design-process.pdf",
+              pageCount: 59,
+              meta: "PDF · 59 halaman",
+              size: "3.7 MB",
               meetingLabel: "Pertemuan 4",
               courseLabel: "Interaksi Manusia & Komputer",
-              lecturer: "Rini Anggrainingsih",
-              paragraphs: [
-                "Instrumen evaluasi prototipe V1 mengadaptasi kuesioner evaluasi mobile learning Kumar & Chand dengan skala Likert 1 hingga 4 (tanpa nilai tengah netral) agar responden memberikan sikap yang tegas terhadap kemudahan navigasi, kejelasan umpan balik unggahan, serta keterbacaan kuis di ponsel.",
-                "Setiap responden mahasiswa Informatika UNS diminta menyelesaikan empat tugas utama (T1–T4) secara mandiri di ponselnya masing-masing, kemudian mengisi kuesioner evaluasi dan menuliskan catatan perbaikan prioritas untuk iterasi berikutnya."
-              ]
+              lecturer: "Rini Anggrainingsih"
             }
           ]
         }
@@ -462,30 +410,30 @@ window.SPADA_DATA = {
     id: "kuis-1",
     courseId: "imk-a",
     courseTag: "TIF305 · IMK Kelas A",
-    title: "Kuis 1 — Evaluasi Usability & Prinsip Desain Mobile",
-    shortTitle: "Kuis 1 — Evaluasi Usability & Mobile",
-    coverage: "Pertemuan 1–3 · Interaksi Manusia & Komputer",
-    durationMinutes: 15,
-    durationSeconds: 900,
+    title: "Kuis 1 — Dasar HCI, Kebutuhan Pengguna & Proses Desain",
+    shortTitle: "Kuis 1 — Dasar HCI & Proses Desain",
+    coverage: "Pertemuan 1–4 · Interaksi Manusia & Komputer",
+    durationMinutes: 20,
+    durationSeconds: 1200,
     questions: [
       {
         id: 1,
         type: "mcq",
-        tag: "KONSEP DASAR",
-        shortTitle: "Visibility of system status",
-        prompt: "Dalam heuristik usability Nielsen, apa tujuan utama prinsip Visibility of System Status pada aplikasi pembelajaran mobile?",
+        tag: "PENGENALAN HCI",
+        shortTitle: "Tujuan utama HCI",
+        prompt: "Apa fokus utama dari disiplin Interaksi Manusia dan Komputer (Human-Computer Interaction / HCI) dalam merancang aplikasi pembelajaran mobile?",
         options: [
-          { key: "A", text: "Memberi informasi jelas tentang apa yang sedang terjadi melalui umpan balik tepat waktu." },
-          { key: "B", text: "Menambahkan sebanyak mungkin animasi dekoratif pada setiap perpindahan layar." },
-          { key: "C", text: "Menyembunyikan progres pengumpulan agar tampilan halaman terlihat lebih pendek." },
-          { key: "D", text: "Menampilkan seluruh menu tingkat lanjut secara bersamaan di halaman utama." }
+          { key: "A", text: "Merancang sistem interaktif yang efektif, efisien, aman, dan nyaman digunakan sesuai kebutuhan manusia." },
+          { key: "B", text: "Memaksimalkan jumlah fitur teknis di satu layar agar semua fungsi terlihat sekaligus." },
+          { key: "C", text: "Menyamakan persis tata letak versi desktop ke layar ponsel tanpa penyesuaian." },
+          { key: "D", text: "Mengutamakan efek animasi berat dibandingkan kecepatan menyelesaikan tugas." }
         ]
       },
       {
         id: 2,
         type: "mcq",
         tag: "STUDI KASUS",
-        shortTitle: "Studi kasus umpan balik unggah",
+        shortTitle: "Visibility of system status",
         heading: "Umpan balik saat mengunggah tugas",
         prompt: "Yahya mengunggah laporan audit dari ponsel saat jaringan kampus melambat. Setelah menekan Kirim, nama berkas masih terlihat dan tombol tetap aktif sehingga ia ragu apakah laporan sudah diterima. Ia mencoba mengirim ulang, lalu membuka halaman kelas untuk mencari bukti pengumpulan. Umpan balik apa yang paling tepat ditampilkan agar Yahya yakin berkas sedang diproses hingga benar-benar terkirim?",
         options: [
@@ -498,6 +446,19 @@ window.SPADA_DATA = {
       {
         id: 3,
         type: "mcq",
+        tag: "USER NEEDS",
+        shortTitle: "Kebutuhan pengguna vs fitur",
+        prompt: "Dalam tahap 'From User Needs to Design', mengapa tim desain harus merumuskan kebutuhan pengguna (user needs) terlebih dahulu sebelum menentukan fitur antarmuka?",
+        options: [
+          { key: "A", text: "Agar solusi desain benar-benar menjawab masalah nyata pengguna, bukan sekadar asumsi pengembang." },
+          { key: "B", text: "Agar tim dapat langsung melewati tahap prototyping dan pengujian." },
+          { key: "C", text: "Karena kebutuhan pengguna tidak pernah berubah sepanjang proses desain." },
+          { key: "D", text: "Untuk mengurangi jumlah layar menjadi satu halaman saja." }
+        ]
+      },
+      {
+        id: 4,
+        type: "mcq",
         tag: "NAVIGASI MOBILE",
         shortTitle: "Area sentuh navigasi mobile",
         prompt: "Berapa ukuran minimal area sentuh (touch target) yang direkomendasikan agar tombol dan pilihan jawaban kuis nyaman diketuk di layar ponsel?",
@@ -509,7 +470,20 @@ window.SPADA_DATA = {
         ]
       },
       {
-        id: 4,
+        id: 5,
+        type: "mcq",
+        tag: "HEURISTIK NIELSEN",
+        shortTitle: "Pencegahan & pemulihan error",
+        prompt: "Menampilkan aturan 'Format .pdf · Maks. 20 MB' sebelum pengguna memilih berkas, lalu memberi pesan spesifik dan tombol 'Ganti berkas' saat file ditolak merupakan penerapan heuristik apa?",
+        options: [
+          { key: "A", text: "Error Prevention serta Help Users Recognize, Diagnose, and Recover from Errors." },
+          { key: "B", text: "Aesthetic and Minimalist Design semata." },
+          { key: "C", text: "Flexibility and Efficiency of Use untuk pengguna ahli saja." },
+          { key: "D", text: "Consistency and Standards untuk warna tombol saja." }
+        ]
+      },
+      {
+        id: 6,
         type: "mcq",
         tag: "BENAR / SALAH",
         shortTitle: "Status proses vs bukti diterima",
@@ -520,11 +494,45 @@ window.SPADA_DATA = {
         ]
       },
       {
-        id: 5,
+        id: 7,
+        type: "mcq",
+        tag: "DESIGN PROCESS",
+        shortTitle: "Sifat iteratif HCI Design Process",
+        prompt: "Dalam HCI Design Process, mengapa tahapan perancangan dan evaluasi bersifat iteratif (berulang)?",
+        options: [
+          { key: "A", text: "Karena temuan dari pengujian pengguna pada prototipe V1 menjadi dasar perbaikan terukur pada iterasi berikutnya (V2)." },
+          { key: "B", text: "Karena desainer tidak perlu melakukan riset pengguna di awal." },
+          { key: "C", text: "Agar setiap perubahan warna selalu memerlukan perombakan seluruh aplikasi." },
+          { key: "D", text: "Karena evaluasi usability hanya boleh dilakukan setelah aplikasi dirilis final." }
+        ]
+      },
+      {
+        id: 8,
+        type: "mcq",
+        tag: "EVALUASI USABILITY",
+        shortTitle: "Evaluasi formatif prototipe",
+        prompt: "Apa tujuan utama melakukan evaluasi formatif (seperti uji tugas T1–T4 + kuesioner UEQ dengan ~5 mahasiswa) pada Prototipe V1?",
+        options: [
+          { key: "A", text: "Mengidentifikasi hambatan kegunaan paling kritis sejak dini agar dapat diprioritaskan perbaikannya." },
+          { key: "B", text: "Membuktikan secara mutlak bahwa prototipe meningkatkan nilai ujian seluruh kampus." },
+          { key: "C", text: "Menggantikan kebutuhan dokumentasi proses desain." },
+          { key: "D", text: "Mengukur kecepatan server backend dalam melayani ribuan pengguna bersamaan." }
+        ]
+      },
+      {
+        id: 9,
         type: "essay",
-        tag: "SOAL ESAI",
+        tag: "SOAL ESAI 1",
+        shortTitle: "Dari riset ke keputusan desain",
+        prompt: "Jelaskan secara singkat bagaimana satu temuan wawancara pengguna (misalnya kesulitan mencari kelas atau mengunggah tugas di SPADA web) diterjemahkan menjadi keputusan desain pada SPADA UNS Mobile.",
+        placeholder: "Tulis analisismu di sini..."
+      },
+      {
+        id: 10,
+        type: "essay",
+        tag: "SOAL ESAI 2",
         shortTitle: "Refleksi perbaikan SPADA mobile",
-        prompt: "Jelaskan satu perbaikan paling berdampak bagi kenyamanan mahasiswa saat memakai SPADA di ponsel.",
+        prompt: "Menurutmu, perbaikan antarmuka apa yang paling berdampak bagi kenyamanan mahasiswa saat mengakses materi dan mengerjakan kuis di ponsel?",
         placeholder: "Tulis refleksi singkatmu di sini..."
       }
     ]

@@ -29,13 +29,13 @@
   3. Perancangan Light-Theme Design System & 25 layar Hi-Fi (`390×844`) di Figma.
   4. Implementasi prototipe interaktif mobile-first berbasis HTML/CSS/JS (`prototype/`, live di Vercel) dengan *state persistence* `localStorage`.
 - **Protokol Pengujian Usability V1:**
-  - 4 skenario inti (`T1` PPT, `T2` Video, `T3` Unggah Tugas + error recovery, `T4` Kuis 5 soal pilgan + esai) + 2 alur pendukung (*Enroll Kelas* & *Cari Materi*).
+  - 4 skenario inti (`T1` PPT, `T2` Video, `T3` Unggah Tugas + error recovery, `T4` Kuis 10 soal: 8 pilgan + 2 esai, 20 menit) + 2 alur pendukung (*Enroll Kelas* & *Cari Materi*).
 
 ## 4. Hasil Perancangan: Design System & Prototipe V1 (`sections/03-design-and-prototype.md`)
-- **Arsitektur Navigasi:** 4-tab Bottom Navigation (*Beranda*, *Kelas*, *Cari Materi*, *Aktivitas*) + Contextual Header untuk layar fokus.
-- **Design System Light Theme:** Lampirkan tabel token warna, tipografi `Plus Jakarta Sans`, target sentuh `≥44×44 px`, dan opsi skala teks baca (`design/README.md`).
-- **Tangkapan Layar Utama:** Ambil aset bersih dari `design/previews/` (`row1` s.d. `row5` & `page2_interactive_states.png`).
-- **Implementasi Interaksi Nyata:** Ringkas mekanisme validasi unggah berkas, timer kuis + drawer nomor soal, dan tombol *Panduan Uji*.
+- **Arsitektur Navigasi:** 4-tab Bottom Navigation (*Beranda*, *Kelas*, *Cari Materi*, *Tugas*) + Contextual Header untuk layar fokus.
+- **Design System Light Theme:** Lampirkan tabel token warna, tipografi `Plus Jakarta Sans`, target sentuh `≥44×44 px`, serta tema terang default dengan opsi gelap (`design/README.md`); kontrol ukuran teks belum diimplementasikan.
+- **Tangkapan Layar Utama:** Ambil tangkapan layar terbaru dari prototipe; `design/previews/` berisi ekspor desain historis (`row1` s.d. `row5` & `page2_interactive_states.png`).
+- **Implementasi Interaksi Nyata:** Ringkas mekanisme validasi unggah berkas, deadline kuis yang tetap berjalan di luar halaman + drawer nomor soal, PDF/PPT fullscreen, dialog native, dan *Panduan Uji* dari halaman Akun. Jelaskan pemulihan unggah yang terputus dan pencatatan T2 setelah video diputar.
 
 ## 5. Evaluasi Usability V1 & Analisis Data (`sections/04-evaluation-ueq.md`)
 - Profil singkat peserta pengujian (~5 mahasiswa UNS, kode anonim `P01–P05`, jenis perangkat).
@@ -45,6 +45,7 @@
 
 ## 6. Pembahasan, Rencana Revisi V2 & Kesimpulan (`sections/05-discussion-conclusion.md`)
 - Pemetaan temuan evaluasi V1 → daftar perbaikan konkret untuk **Prototipe V2**.
+- Pisahkan hasil audit teknis pengembang dari hasil observasi peserta; perbaikan bug bukan bukti peningkatan UEQ sebelum ada pengujian ulang.
 - Keterbatasan prototipe (simulasi client-side, data dummy) & saran pengembangan lanjutan.
 - Kesimpulan akhir menjawab rumusan masalah.
 

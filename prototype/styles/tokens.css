@@ -1,6 +1,6 @@
 /* ==========================================================================
    SPADA UNS Mobile — Design Tokens (1:1 from Page 2 · Figma Design System)
-   Mode: Light Only · Font: Plus Jakarta Sans
+   Mode: Light Default, Optional Dark · Font: Plus Jakarta Sans
    ========================================================================== */
 
 :root {
@@ -81,6 +81,51 @@
   --app-max-width: 430px;
   --touch-min: 44px;
   --nav-height: 76px;
+}
+
+/* Optional Dark Mode controlled from S15 Account & Settings */
+[data-theme="dark"] {
+  --bg-canvas: #0B1220;
+  --bg-surface: #131C2E;
+  --bg-surface-subtle: #1E293B;
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-placeholder: #64748B;
+
+  --border-subtle: #243247;
+  --border-strong: #334155;
+  --border-brand: #1D4ED8;
+
+  --brand-spada-blue: #3B82F6;
+  --brand-spada-dark: #2563EB;
+  --brand-spada-cyan: #38BDF8;
+  --brand-spada-soft: #172554;
+  --brand-spada-tint: #1E3A8A;
+  --brand-spada-track: #1E3A5F;
+
+  --status-success: #4ADE80;
+  --status-success-bright: #22C55E;
+  --status-success-soft: #14532D;
+  --status-success-surface: #0F291E;
+  --status-success-border: #166534;
+
+  --status-warning: #FBBF24;
+  --status-warning-soft: #451A03;
+
+  --status-danger: #F87171;
+  --status-danger-bright: #EF4444;
+  --status-danger-dot: #F87171;
+  --status-danger-soft: #450A0A;
+  --status-danger-surface: #2B1215;
+  --status-danger-border: #7F1D1D;
+
+  --shadow-xs: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.36);
+  --shadow-nav: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --shadow-sheet: 0 -6px 24px rgba(0, 0, 0, 0.5);
 }
 
 /* Optional reading text scale controlled from S15 Account & Settings */

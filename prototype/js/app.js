@@ -42,11 +42,17 @@
 
   // S07 Detail Kelas
   let courseDetailTab = "materi";
-  let expandedMeetings = { m3: true };
+  let expandedMeetings = { m1: true, m3: true };
 
-  // S08 & S09
+  // S08 & S09 (Real PDF.js cache & Real HTML5 Video state)
   let currentSlideIdx = 0;
-  let videoState = { playing: false, currentSec: 250, timerId: null };
+  const pdfDocCache = {};
+  const pdfLoadErrors = {};
+  let pdfOpenVersion = 0;
+  let pdfState = { url: null, numPages: 0, fsOpen: false, nativeFullscreen: false };
+  let pdfRenderTask = null;
+  let pdfRenderVersion = 0;
+  let videoState = { playing: false, muted: false, fullscreen: false, currentSec: 0, durationSec: 0, timerId: null, hudTimerId: null };
 
   // S10 Upload Flow (real file picker, no dummy shortcuts)
   let uploadFlow = {
@@ -146,6 +152,26 @@
     checkbox: {
       vb: "0 0 20 20",
       d: "M6 3C4.34315 3 3 4.34315 3 6V14C3 15.6569 4.34315 17 6 17H14C15.6569 17 17 15.6569 17 14V6C17 4.34315 15.6569 3 14 3H6ZM4 6C4 4.89543 4.89543 4 6 4H14C15.1046 4 16 4.89543 16 6V14C16 15.1046 15.1046 16 14 16H6C4.89543 16 4 15.1046 4 14V6ZM13.8536 7.85355C14.0488 7.65829 14.0488 7.34171 13.8536 7.14645C13.6583 6.95118 13.3417 6.95118 13.1464 7.14645L8.5 11.7929L6.85355 10.1464C6.65829 9.95118 6.34171 9.95118 6.14645 10.1464C5.95118 10.3417 5.95118 10.6583 6.14645 10.8536L8.14645 12.8536C8.34171 13.0488 8.65829 13.0488 8.85355 12.8536L13.8536 7.85355Z"
+    },
+    fullscreen: {
+      vb: "0 0 20 20",
+      d: "M3 7.5V4.5C3 3.67 3.67 3 4.5 3H7.5C7.91 3 8.25 3.34 8.25 3.75C8.25 4.16 7.91 4.5 7.5 4.5H4.5V7.5C4.5 7.91 4.16 8.25 3.75 8.25C3.34 8.25 3 7.91 3 7.5ZM12.5 3H15.5C16.33 3 17 3.67 17 4.5V7.5C17 7.91 16.66 8.25 16.25 8.25C15.84 8.25 15.5 7.91 15.5 7.5V4.5H12.5C12.09 4.5 11.75 4.16 11.75 3.75C11.75 3.34 12.09 3 12.5 3ZM3.75 11.75C4.16 11.75 4.5 12.09 4.5 12.5V15.5H7.5C7.91 15.5 8.25 15.84 8.25 16.25C8.25 16.66 7.91 17 7.5 17H4.5C3.67 17 3 16.33 3 15.5V12.5C3 12.09 3.34 11.75 3.75 11.75ZM16.25 11.75C16.66 11.75 17 12.09 17 12.5V15.5C17 16.33 16.33 17 15.5 17H12.5C12.09 17 11.75 16.66 11.75 16.25C11.75 15.84 12.09 15.5 12.5 15.5H15.5V12.5C15.5 12.09 15.84 11.75 16.25 11.75Z"
+    },
+    fullscreenExit: {
+      vb: "0 0 20 20",
+      d: "M7.5 3C7.91 3 8.25 3.34 8.25 3.75V6.75C8.25 7.58 7.58 8.25 6.75 8.25H3.75C3.34 8.25 3 7.91 3 7.5C3 7.09 3.34 6.75 3.75 6.75H6.75V3.75C6.75 3.34 7.09 3 7.5 3ZM12.5 3C12.91 3 13.25 3.34 13.25 3.75V6.75H16.25C16.66 6.75 17 7.09 17 7.5C17 7.91 16.66 8.25 16.25 8.25H13.25C12.42 8.25 11.75 7.58 11.75 6.75V3.75C11.75 3.34 12.09 3 12.5 3ZM3.75 11.75H6.75C7.58 11.75 8.25 12.42 8.25 13.25V16.25C8.25 16.66 7.91 17 7.5 17C7.09 17 6.75 16.66 6.75 16.25V13.25H3.75C3.34 13.25 3 12.91 3 12.5C3 12.09 3.34 11.75 3.75 11.75ZM13.25 11.75H16.25C16.66 11.75 17 12.09 17 12.5C17 12.91 16.66 13.25 16.25 13.25H13.25V16.25C13.25 16.66 12.91 17 12.5 17C12.09 17 11.75 16.66 11.75 16.25V13.25C11.75 12.42 12.42 11.75 13.25 11.75Z"
+    },
+    volumeOn: {
+      vb: "0 0 20 20",
+      d: "M9.38 4.18C9.79 3.84 10.4 4.13 10.4 4.66V15.34C10.4 15.87 9.79 16.16 9.38 15.82L5.9 13H3.75C3.34 13 3 12.66 3 12.25V7.75C3 7.34 3.34 7 3.75 7H5.9L9.38 4.18ZM13.15 7.05C13.44 6.76 13.91 6.76 14.2 7.05C15.83 8.68 15.83 11.32 14.2 12.95C13.91 13.24 13.44 13.24 13.15 12.95C12.86 12.66 12.86 12.19 13.15 11.9C14.2 10.85 14.2 9.15 13.15 8.1C12.86 7.81 12.86 7.34 13.15 7.05Z"
+    },
+    volumeOff: {
+      vb: "0 0 20 20",
+      d: "M9.38 4.18C9.79 3.84 10.4 4.13 10.4 4.66V15.34C10.4 15.87 9.79 16.16 9.38 15.82L5.9 13H3.75C3.34 13 3 12.66 3 12.25V7.75C3 7.34 3.34 7 3.75 7H5.9L9.38 4.18ZM12.72 7.72C13.01 7.43 13.49 7.43 13.78 7.72L15 8.94L16.22 7.72C16.51 7.43 16.99 7.43 17.28 7.72C17.57 8.01 17.57 8.49 17.28 8.78L16.06 10L17.28 11.22C17.57 11.51 17.57 11.99 17.28 12.28C16.99 12.57 16.51 12.57 16.22 12.28L15 11.06L13.78 12.28C13.49 12.57 13.01 12.57 12.72 12.28C12.43 11.99 12.43 11.51 12.72 11.22L13.94 10L12.72 8.78C12.43 8.49 12.43 8.01 12.72 7.72Z"
+    },
+    close: {
+      vb: "0 0 20 20",
+      d: "M4.47 4.47C4.76 4.18 5.24 4.18 5.53 4.47L10 8.94L14.47 4.47C14.76 4.18 15.24 4.18 15.53 4.47C15.82 4.76 15.82 5.24 15.53 5.53L11.06 10L15.53 14.47C15.82 14.76 15.82 15.24 15.53 15.53C15.24 15.82 14.76 15.82 14.47 15.53L10 11.06L5.53 15.53C5.24 15.82 4.76 15.82 4.47 15.53C4.18 15.24 4.18 14.76 4.47 14.47L8.94 10L4.47 5.53C4.18 5.24 4.18 4.76 4.47 4.47Z"
     }
   };
 
@@ -179,11 +205,13 @@
   }
 
   function stopTimers() {
+    const vid = document.getElementById("real-video-el");
+    if (vid && !vid.paused) vid.pause();
     if (videoState.timerId) {
       clearInterval(videoState.timerId);
       videoState.timerId = null;
-      videoState.playing = false;
     }
+    videoState.playing = false;
     if (quizIntervalId) {
       clearInterval(quizIntervalId);
       quizIntervalId = null;
@@ -191,6 +219,9 @@
     if (uploadFlow.intervalId) {
       clearInterval(uploadFlow.intervalId);
       uploadFlow.intervalId = null;
+      uploadFlow.stage = "ready";
+      uploadFlow.progress = 0;
+      uploadFlow.errorMessage = "Unggah dibatalkan karena kamu berpindah halaman. Berkas tetap dipilih; ketuk Kirim tugas untuk mencoba lagi.";
     }
   }
 
@@ -209,7 +240,8 @@
 
     if (name === "ppt") currentSlideIdx = params.slideIdx ?? 0;
     if (name === "video") {
-      videoState.currentSec = 250;
+      videoState.currentSec = 0;
+      videoState.durationSec = 0;
       videoState.playing = false;
     }
     if (name === "task-detail") {
@@ -222,9 +254,7 @@
     render();
     window.scrollTo({ top: 0, behavior: "instant" });
 
-    if (name === "quiz-play" || name === "quiz-review") {
-      startQuizTimer();
-    }
+    startQuizTimer();
   }
 
   function goBack(fallback = "beranda") {
@@ -237,9 +267,7 @@
     }
     render();
     window.scrollTo({ top: 0, behavior: "instant" });
-    if (route.name === "quiz-play" || route.name === "quiz-review") {
-      startQuizTimer();
-    }
+    startQuizTimer();
   }
 
   function returnToCourseDetail(courseId = "imk-a", keepTab = true) {
@@ -264,6 +292,7 @@
     if (!keepTab) courseDetailTab = "materi";
     render();
     window.scrollTo({ top: 0, behavior: "instant" });
+    startQuizTimer();
   }
 
   function getCourseById(id) {
@@ -310,7 +339,6 @@
       state.openedMaterialIds.push(material.id);
     }
     if (material.isT1Target) state.telemetry.t1Done = true;
-    if (material.isT2Target) state.telemetry.t2Done = true;
     ST.saveState(state);
   }
 
@@ -326,23 +354,34 @@
   }
 
   function startQuizTimer() {
-    if (state.quiz.submitted) return;
     if (quizIntervalId) clearInterval(quizIntervalId);
-    quizIntervalId = setInterval(() => {
-      if (state.quiz.remainingSeconds > 0) {
-        state.quiz.remainingSeconds -= 1;
-        ST.saveState(state);
-        const el = document.getElementById("quiz-timer-val");
-        if (el) el.textContent = ST.formatTimer(state.quiz.remainingSeconds);
-      } else {
-        clearInterval(quizIntervalId);
-        submitQuizFinal();
-      }
-    }, 1000);
+    quizIntervalId = null;
+    if (!state.quiz.started || state.quiz.submitted) return;
+    if (!Number.isFinite(state.quiz.endsAt)) {
+      state.quiz.endsAt = Date.now() + state.quiz.remainingSeconds * 1000;
+    }
+    const update = () => {
+      state.quiz.remainingSeconds = Math.max(0, Math.min(DATA.quiz.durationSeconds,
+        Math.ceil((state.quiz.endsAt - Date.now()) / 1000)));
+      ST.saveState(state);
+      const el = document.getElementById("quiz-timer-val");
+      if (el) el.textContent = ST.formatTimer(state.quiz.remainingSeconds);
+      if (state.quiz.remainingSeconds === 0) submitQuizFinal();
+    };
+    update();
+    if (!state.quiz.submitted) quizIntervalId = setInterval(update, 1000);
   }
 
   function submitQuizFinal() {
-    stopTimers();
+    if (state.quiz.submitted) return;
+    if (quizIntervalId) clearInterval(quizIntervalId);
+    quizIntervalId = null;
+    const onQuizScreen = ["quiz-intro", "quiz-play", "quiz-review"].includes(route.name);
+    if (onQuizScreen) stopTimers();
+    if (Number.isFinite(state.quiz.endsAt)) {
+      state.quiz.remainingSeconds = Math.max(0, Math.min(DATA.quiz.durationSeconds,
+        Math.ceil((state.quiz.endsAt - Date.now()) / 1000)));
+    }
     const used = DATA.quiz.durationSeconds - state.quiz.remainingSeconds;
     const origin = route.params.origin || "course-detail";
     state.quiz.submitted = true;
@@ -350,6 +389,10 @@
     state.quiz.durationUsedText = ST.formatDurationWords(used);
     state.telemetry.t4Done = true;
     ST.saveState(state);
+    if (!onQuizScreen) {
+      if (state.loggedIn) showToast("Waktu kuis habis. Jawaban sudah dikirim.");
+      return;
+    }
     // Unwind all intermediate quiz screens so Back from S14 returns straight to origin
     while (
       historyStack.length > 0 &&
@@ -406,7 +449,7 @@
       <header class="ctx-header">
         <div class="ctx-header-left">
           <button class="icon-btn on-light" data-action="back" data-fallback="${backFallback}" aria-label="Kembali">
-            ${svgIcon("arrowLeft", 18, "#0F172A")}
+            ${svgIcon("arrowLeft", 18, "currentColor")}
           </button>
           <div class="ctx-titles">
             <h1 class="ctx-title">${esc(title)}</h1>
@@ -658,7 +701,7 @@
                 <button class="card-row-clickable card-row-locked" data-open-locked-course="${c.id}">
                   <span class="icon-square">${svgIcon("lock", 19, "#64748B")}</span>
                   <span style="flex:1; min-width:0;">
-                    <span class="fw-bold" style="display:block; font-size:14px; color:#334155;">${esc(c.title)}</span>
+                    <span class="fw-bold" style="display:block; font-size:14px; color:var(--text-secondary);">${esc(c.title)}</span>
                     <span class="muted text-xs" style="display:block; margin-top:2px;">${esc(c.lecturer)} · ${esc(c.kelas)}</span>
                   </span>
                   <span class="pill pill-neutral">Belum diikuti</span>
@@ -711,7 +754,7 @@
             <div class="filter-summary-bar">
               <div style="min-width:0;">
                 <div class="eyebrow" style="font-size:10px; margin-bottom:2px;">FILTER AKTIF</div>
-                <div class="fw-bold" style="font-size:12.5px; color:#0F172A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                <div class="fw-bold" style="font-size:12.5px; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                   ${esc(f.faculty)} › ${esc(f.prodi)} › Sem ${f.semester}
                 </div>
               </div>
@@ -854,7 +897,7 @@
           <div class="filter-summary-bar" style="padding:10px 14px;">
             <div style="min-width:0;">
               <div class="eyebrow" style="font-size:10px; margin-bottom:1px;">MATA KULIAH</div>
-              <div class="fw-bold" style="font-size:12.5px; color:#0F172A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              <div class="fw-bold" style="font-size:12.5px; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                 ${esc(activeFilterLabel)}
               </div>
             </div>
@@ -904,6 +947,11 @@
                 .join("")}
             </div>`
           }
+
+          <button class="btn btn-soft btn-lg btn-block" style="margin-top:4px;" data-go="catalog">
+            ${svgIcon("search", 17, "currentColor")}
+            <span>Cari kelas di UNS</span>
+          </button>
         </div>
 
         ${renderBottomNav("cari-materi")}
@@ -948,7 +996,7 @@
           : `<span class="pill pill-danger">Belum dikerjakan</span>`,
         metaIcon: "checkbox",
         metaColor: quizDone ? "#0B63CE" : "#B91C1C",
-        metaText: quizDone ? `Terkirim · ${state.quiz.submittedAt}` : "5 soal · 15 menit · Belum dikerjakan",
+        metaText: quizDone ? `Terkirim · ${state.quiz.submittedAt}` : `${DATA.quiz.questions.length} soal · ${DATA.quiz.durationMinutes} menit · Belum dikerjakan`,
         ctaLabel: quizDone ? "Lihat status" : "Mulai kuis",
         ctaClass: quizDone ? "btn-soft" : "btn-primary"
       },
@@ -1036,7 +1084,7 @@
           <div class="filter-summary-bar" style="padding:10px 14px;">
             <div style="min-width:0;">
               <div class="eyebrow" style="font-size:10px; margin-bottom:1px;">FILTER MATA KULIAH</div>
-              <div class="fw-bold" style="font-size:12.5px; color:#0F172A; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              <div class="fw-bold" style="font-size:12.5px; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                 ${esc(activeCourseLabel)}
               </div>
             </div>
@@ -1204,6 +1252,8 @@
         }`;
     } else {
       const done = state.quiz.submitted;
+      const mcqCount = DATA.quiz.questions.filter((x) => x.type === "mcq").length;
+      const essayCount = DATA.quiz.questions.length - mcqCount;
       tabBodyHtml = `
         <article class="task-card ${done ? "submitted" : "urgent"}">
           <div class="row-between" style="margin-bottom:10px;">
@@ -1211,7 +1261,7 @@
             <span class="pill ${done ? "pill-info" : "pill-danger"}">${done ? "Terkirim · Menunggu nilai" : "Belum dikerjakan"}</span>
           </div>
           <h3 style="margin:0 0 6px; font-size:15.5px; font-weight:700;">${esc(DATA.quiz.title)}</h3>
-          <p class="muted text-xs" style="margin:0 0 14px;">5 soal (4 Pilgan · 1 Esai) · Durasi 15 menit</p>
+          <p class="muted text-xs" style="margin:0 0 14px;">${DATA.quiz.questions.length} soal (${mcqCount} Pilgan · ${essayCount} Esai) · Durasi ${DATA.quiz.durationMinutes} menit</p>
           <button class="btn ${done ? "btn-soft" : "btn-primary"} btn-block" data-open-quiz="1">
             ${done ? "Lihat ringkasan kuis" : "Buka petunjuk kuis"}
           </button>
@@ -1267,153 +1317,253 @@
       </main>`;
   }
 
-  // S08 · Pratinjau Materi PPT / PDF
+  // S08 · Pratinjau Materi PPT / PDF (Real PDF.js Canvas Viewer + Fallback Ringkasan)
   function renderS08PptViewer() {
     const found = findMaterialById(route.params.materialId || "imk-m3-ppt");
     const mat = found ? found.material : DATA.courses[0].meetings[2].materials[0];
+    const downloadActionHtml = mat.downloadUrl
+      ? `<a class="btn btn-soft btn-sm" href="${esc(mat.downloadUrl)}" download="${esc(mat.fileName)}" style="text-decoration:none;">Unduh</a>`
+      : `<span class="muted text-xs">Berkas belum tersedia</span>`;
 
-    if (mat.singlePage || !mat.slides) {
-      const paras = mat.paragraphs || ["Ringkasan materi perkuliahan siap dibaca."];
+    if (mat.pdfUrl) {
+      const total = (pdfState.url === mat.pdfUrl && pdfState.numPages) || mat.pageCount || 1;
+      const idx = Math.max(0, Math.min(currentSlideIdx, total - 1));
+      const unitLabel = mat.type === "PPT" ? "SLIDE" : "HALAMAN";
+
       return `
         <main class="screen">
           ${renderCtxHeader(mat.title, `${mat.courseLabel} · ${mat.meetingLabel}`, "", "course-detail")}
 
-          <div class="screen-scroll">
+          <div class="screen-scroll with-sticky-footer">
             <div class="card" style="padding:12px 14px;">
               <div class="row-between">
                 <div class="row-gap-3" style="min-width:0;">
                   <img src="${materialIconSrc(mat.type)}" alt="${mat.type}" style="width:30px; height:30px; flex-shrink:0;" />
                   <div style="min-width:0;">
                     <div class="fw-bold" style="font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(mat.fileName)}</div>
-                    <div class="muted text-xs">${esc(mat.meta)} · ${esc(mat.size || "1.2 MB")}</div>
+                    <div class="muted text-xs">${esc(mat.meta)} · ${esc(mat.size || "")}</div>
                   </div>
                 </div>
-                <button class="btn btn-soft btn-sm" data-action="download-doc" data-file="${esc(mat.fileName)}">Unduh</button>
+                ${downloadActionHtml}
               </div>
             </div>
 
             <article class="doc-sheet">
               <div class="doc-sheet-top">
-                <span>${esc(mat.courseLabel).toUpperCase()}</span>
-                <span>${esc(mat.meetingLabel).toUpperCase()}</span>
-              </div>
-              <div class="doc-sheet-body">
-                <h2 style="margin:0; font-size:18.5px; font-weight:800; line-height:1.3;">${esc(mat.title)}</h2>
-                <div class="muted text-xs" style="margin-top:4px;">Pengampu: ${esc(mat.lecturer || "Rini Anggrainingsih")}</div>
-                <div class="slide-accent-line"></div>
-                <div class="doc-prose">
-                  ${paras.map((p) => `<p>${esc(p)}</p>`).join("")}
+                <span>${esc(mat.meetingLabel).toUpperCase()} · ${esc(mat.type)}</span>
+                <div class="row-gap-2">
+                  <span id="pdf-page-top">${unitLabel} ${idx + 1} / ${total}</span>
+                  <button class="fs-inline-btn" data-action="open-doc-fs" aria-label="Buka layar penuh ${mat.type}">
+                    ${svgIcon("fullscreen", 14, "currentColor")}
+                    <span>Layar penuh</span>
+                  </button>
                 </div>
               </div>
+              <div id="pdf-canvas-wrap" class="pdf-canvas-wrap">
+                <div id="pdf-status-msg" class="pdf-status-msg">Memuat ${mat.type === "PPT" ? "slide" : "halaman"} ${idx + 1}...</div>
+                <canvas id="pdf-canvas" style="display:none;"></canvas>
+              </div>
             </article>
+
+            ${
+              total > 1
+                ? `
+              <div class="card" style="padding:10px 14px;">
+                <div class="row-between text-xs muted">
+                  <span>Geser cepat ${mat.type === "PPT" ? "slide" : "halaman"}</span>
+                  <strong id="pdf-scrubber-label" style="color:var(--text-primary);">${idx + 1} / ${total}</strong>
+                </div>
+                <input id="pdf-page-scrubber" class="pdf-page-scrubber" type="range" min="0" max="${total - 1}" value="${idx}" aria-label="Pilih nomor halaman" />
+              </div>`
+                : ""
+            }
           </div>
+
+          <footer class="sticky-footer">
+            <div class="row-between">
+              <button id="pdf-prev-btn" class="btn btn-neutral" style="min-width:124px; ${idx === 0 ? "opacity:0.45;" : ""}" data-slide-step="-1" ${idx === 0 ? "disabled" : ""}>
+                Sebelumnya
+              </button>
+              <strong id="pdf-page-counter" style="font-size:13.5px;">${idx + 1} / ${total}</strong>
+              <button id="pdf-next-btn" class="btn btn-primary" style="min-width:124px;" data-slide-step="1">
+                ${idx === total - 1 ? "Selesai" : "Berikutnya"}
+              </button>
+            </div>
+          </footer>
+
+          <dialog id="media-fs-dialog" class="media-fs-dialog ${mat.type === "PPT" ? "mode-ppt" : "mode-pdf"}" aria-label="Layar penuh ${esc(mat.title)}">
+            <div id="doc-fs-viewer" class="doc-fs-viewer">
+            <div class="fs-topbar">
+              <div class="fs-title-wrap">
+                <div class="fs-title">${esc(mat.title)}</div>
+                <div id="fs-page-top" class="fs-subtitle">${unitLabel} ${idx + 1} / ${total}</div>
+              </div>
+              <button class="fs-close-btn" data-action="close-doc-fs" aria-label="Keluar dari layar penuh">
+                ${svgIcon("close", 20, "#FFFFFF")}
+              </button>
+            </div>
+
+            <div id="fs-stage" class="fs-stage">
+              <div id="fs-status-msg" class="pdf-status-msg" hidden>Memuat dokumen...</div>
+              ${
+                mat.type === "PPT"
+                  ? `
+                <canvas id="fs-pdf-canvas"></canvas>
+                <div class="fs-tap-zones" aria-label="Navigasi sentuh slide">
+                  <button class="fs-tap-zone left" data-slide-step="-1" aria-label="Slide sebelumnya">
+                    ${svgIcon("arrowLeft", 24, "currentColor")}
+                  </button>
+                  <button class="fs-tap-zone center" data-action="toggle-ppt-hud" aria-label="Tampilkan atau sembunyikan kontrol"></button>
+                  <button class="fs-tap-zone right" data-slide-step="1" aria-label="Slide berikutnya">
+                    ${svgIcon("chevronRight", 26, "currentColor")}
+                  </button>
+                </div>`
+                  : `<div id="fs-pdf-scroll-list" class="fs-pdf-scroll-list" aria-label="Daftar halaman PDF"></div>`
+              }
+            </div>
+
+            ${
+              mat.type === "PPT"
+                ? `
+              <div class="fs-bottombar">
+                <div class="fs-hint-pill">Ketuk kiri / kanan untuk pindah slide · Ketuk tengah untuk sembunyikan kontrol</div>
+                <input id="fs-page-scrubber" class="pdf-page-scrubber" type="range" min="0" max="${total - 1}" value="${idx}" aria-label="Geser cepat slide" />
+              </div>`
+                : ""
+            }
+            </div>
+          </dialog>
         </main>`;
     }
 
-    const slides = mat.slides;
-    const idx = Math.max(0, Math.min(currentSlideIdx, slides.length - 1));
-    const slide = slides[idx];
-
+    const paras = mat.paragraphs || ["Ringkasan materi perkuliahan siap dibaca."];
     return `
       <main class="screen">
         ${renderCtxHeader(mat.title, `${mat.courseLabel} · ${mat.meetingLabel}`, "", "course-detail")}
 
-        <div class="screen-scroll with-sticky-footer">
+        <div class="screen-scroll">
           <div class="card" style="padding:12px 14px;">
             <div class="row-between">
               <div class="row-gap-3" style="min-width:0;">
                 <img src="${materialIconSrc(mat.type)}" alt="${mat.type}" style="width:30px; height:30px; flex-shrink:0;" />
                 <div style="min-width:0;">
                   <div class="fw-bold" style="font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(mat.fileName)}</div>
-                  <div class="muted text-xs">${esc(mat.meta)} · ${esc(mat.size || "1.8 MB")}</div>
+                  <div class="muted text-xs">${esc(mat.meta)} · ${esc(mat.size || "1.2 MB")}</div>
                 </div>
               </div>
-              <button class="btn btn-soft btn-sm" data-action="download-doc" data-file="${esc(mat.fileName)}">Unduh</button>
+              ${downloadActionHtml}
             </div>
           </div>
 
           <article class="doc-sheet">
             <div class="doc-sheet-top">
-              <span>${esc(mat.meetingLabel).toUpperCase()} · ${esc(mat.lecturer || "Rini Anggrainingsih").toUpperCase()}</span>
-              <span>SLIDE ${idx + 1} / ${slides.length}</span>
+              <span>${esc(mat.courseLabel).toUpperCase()}</span>
+              <span>${esc(mat.meetingLabel).toUpperCase()}</span>
             </div>
             <div class="doc-sheet-body">
-              <h2 style="margin:0; font-size:18.5px; font-weight:800; line-height:1.3;">${esc(slide.heading)}</h2>
+              <h2 style="margin:0; font-size:18.5px; font-weight:800; line-height:1.3;">${esc(mat.title)}</h2>
+              <div class="muted text-xs" style="margin-top:4px;">Pengampu: ${esc(mat.lecturer || "Rini Anggrainingsih")}</div>
               <div class="slide-accent-line"></div>
               <div class="doc-prose">
-                ${slide.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
+                ${paras.map((p) => `<p>${esc(p)}</p>`).join("")}
               </div>
             </div>
           </article>
-
-          <div class="slide-dots" aria-label="Indikator slide">
-            ${slides
-              .map(
-                (_, i) =>
-                  `<button class="slide-dot ${i === idx ? "active" : ""}" data-slide-goto="${i}" aria-label="Slide ${i + 1}"></button>`
-              )
-              .join("")}
-          </div>
         </div>
-
-        <footer class="sticky-footer">
-          <div class="row-between">
-            <button class="btn btn-neutral" style="min-width:124px; ${idx === 0 ? "opacity:0.45;" : ""}" data-slide-step="-1" ${idx === 0 ? "disabled" : ""}>
-              Sebelumnya
-            </button>
-            <strong style="font-size:13.5px;">${idx + 1} / ${slides.length}</strong>
-            <button class="btn btn-primary" style="min-width:124px;" data-slide-step="1">
-              ${idx === slides.length - 1 ? "Selesai" : "Berikutnya"}
-            </button>
-          </div>
-        </footer>
       </main>`;
   }
 
-  // S09 · Pemutar Video
+  // S09 · Pemutar Video (Real HTML5 <video> dengan Custom UI SPADA)
   function renderS09VideoPlayer() {
-    const found = findMaterialById(route.params.materialId || "imk-m3-video");
-    const mat = found ? found.material : DATA.courses[0].meetings[2].materials[1];
-    const totalSec = mat.durationSeconds || 760;
+    const found = findMaterialById(route.params.materialId || "imk-m1-video");
+    const mat = found ? found.material : DATA.courses[0].meetings[0].materials[0];
+    const totalSec = videoState.durationSec || mat.durationSeconds || 100;
     const curSec = Math.min(videoState.currentSec, totalSec);
     const chapters = mat.chapters || [];
-    let activeChapIdx = 0;
-    chapters.forEach((ch, idx) => {
-      if (curSec >= ch.time) activeChapIdx = idx;
-    });
 
     return `
       <main class="screen">
         ${renderCtxHeader("Pemutar video", `${mat.courseLabel} · ${mat.meetingLabel}`, "", "course-detail")}
 
         <div class="screen-scroll with-sticky-footer">
-          <section class="video-player">
-            <div class="video-stage">
-              <div>
-                <div style="font-size:10.5px; font-weight:700; color:#94A3B8; letter-spacing:0.04em;">IMK KELAS A · ${esc(mat.meetingLabel).toUpperCase()}</div>
-                <div style="font-size:14px; font-weight:700; color:#F8FAFC; margin-top:4px;">${esc(mat.title)}</div>
+          <section id="video-player" class="video-player">
+            <div id="video-stage" class="video-stage ${mat.videoUrl ? "has-real-video" : ""} hud-visible">
+              ${
+                mat.videoUrl
+                  ? `<video id="real-video-el" class="real-video-el" src="${esc(mat.videoUrl)}" playsinline preload="metadata"></video>`
+                  : ""
+              }
+              <div class="video-overlay-hud">
+                <div class="row-between">
+                  <div class="video-fs-only video-fs-top">
+                    <button class="video-icon-btn" data-action="video-fullscreen" aria-label="Keluar layar penuh">
+                      ${svgIcon("arrowLeft", 18, "#FFFFFF")}
+                    </button>
+                    <div style="min-width:0;">
+                      <div style="font-size:13px; font-weight:700; color:#F8FAFC; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(mat.title)}</div>
+                      <div style="font-size:10.5px; color:#CBD5E1;">IMK Kelas A · ${esc(mat.meetingLabel)}</div>
+                    </div>
+                  </div>
+                  <div class="video-inline-controls" style="min-width:0;">
+                    <div style="font-size:10px; font-weight:700; color:#CBD5E1; letter-spacing:0.04em;">IMK KELAS A · ${esc(mat.meetingLabel).toUpperCase()}</div>
+                    <div style="font-size:12.5px; font-weight:700; color:#F8FAFC; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(mat.title)}</div>
+                  </div>
+                </div>
+
+                <div class="video-center-controls">
+                  <button class="video-skip-btn" data-video-skip="-10" aria-label="Mundur 10 detik">-10d</button>
+                  <button id="video-play-btn" class="play-toggle-btn" data-action="video-toggle" aria-label="Putar video">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M5 3.2C5 2.42 5.85 1.94 6.52 2.34L15.18 7.64C15.81 8.03 15.81 8.97 15.18 9.36L6.52 14.66C5.85 15.06 5 14.58 5 13.8V3.2Z" fill="white"/></svg>
+                  </button>
+                  <button class="video-skip-btn" data-video-skip="10" aria-label="Maju 10 detik">+10d</button>
+                </div>
+
+                <div class="video-fs-only video-fs-bottom">
+                  <input id="video-fs-scrubber" class="video-scrubber" style="margin-top:0;" type="range" min="0" max="${totalSec}" value="${curSec}" aria-label="Posisi waktu video layar penuh" />
+                  <div class="video-bottom-bar" style="margin-top:2px;">
+                    <div class="video-times">
+                      <span id="video-fs-cur-time">${ST.formatTimer(curSec)}</span>
+                      <span>/</span>
+                      <span id="video-fs-total-time">${videoState.durationSec ? ST.formatTimer(videoState.durationSec) : esc(mat.durationLabel || "00:00")}</span>
+                    </div>
+                    <div class="video-bar-actions">
+                      <button class="video-icon-btn" data-action="video-mute" aria-label="Bisukan atau aktifkan suara">
+                        ${svgIcon(videoState.muted ? "volumeOff" : "volumeOn", 18, "#FFFFFF")}
+                      </button>
+                      <button class="video-icon-btn" data-action="video-fullscreen" aria-label="Keluar layar penuh">
+                        ${svgIcon("fullscreenExit", 18, "#FFFFFF")}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div id="video-hud-status" class="video-inline-controls" style="font-size:11px; color:#CBD5E1;">Ketuk untuk memutar video</div>
               </div>
-              <button class="play-toggle-btn" data-action="video-toggle" aria-label="${videoState.playing ? "Jeda video" : "Putar video"}">
-                ${
-                  videoState.playing
-                    ? `<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="3" y="2" width="4" height="14" rx="1.5" fill="white"/><rect x="11" y="2" width="4" height="14" rx="1.5" fill="white"/></svg>`
-                    : `<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M5 3.2C5 2.42 5.85 1.94 6.52 2.34L15.18 7.64C15.81 8.03 15.81 8.97 15.18 9.36L6.52 14.66C5.85 15.06 5 14.58 5 13.8V3.2Z" fill="white"/></svg>`
-                }
-              </button>
-              <div style="font-size:11px; color:#94A3B8;">${videoState.playing ? "Sedang diputar..." : "Ketuk untuk memutar video"}</div>
             </div>
 
-            <input id="video-scrubber" class="video-scrubber" type="range" min="0" max="${totalSec}" value="${curSec}" aria-label="Posisi waktu video" />
-            <div class="video-times">
-              <span id="video-cur-time">${ST.formatTimer(curSec)}</span>
-              <span>${esc(mat.durationLabel || ST.formatTimer(totalSec))}</span>
+            <div class="video-inline-controls">
+              <input id="video-scrubber" class="video-scrubber" type="range" min="0" max="${totalSec}" value="${curSec}" aria-label="Posisi waktu video" />
+              <div class="video-bottom-bar">
+                <div class="video-times">
+                  <span id="video-cur-time">${ST.formatTimer(curSec)}</span>
+                  <span>/</span>
+                  <span id="video-total-time">${videoState.durationSec ? ST.formatTimer(videoState.durationSec) : esc(mat.durationLabel || "00:00")}</span>
+                </div>
+                <div class="video-bar-actions">
+                  <button id="video-mute-btn" class="video-icon-btn" data-action="video-mute" aria-label="Bisukan atau aktifkan suara">
+                    ${svgIcon(videoState.muted ? "volumeOff" : "volumeOn", 18, "#FFFFFF")}
+                  </button>
+                  <button class="video-icon-btn" data-action="video-fullscreen" aria-label="Buka layar penuh">
+                    ${svgIcon("fullscreen", 18, "#FFFFFF")}
+                  </button>
+                </div>
+              </div>
             </div>
           </section>
 
           <section class="card">
             <div class="row-gap-2" style="margin-bottom:8px;">
               <img src="assets/icons/video.svg" alt="" style="width:28px; height:28px;" />
-              <span class="eyebrow">VIDEO PEMBAHASAN · ${esc(mat.durationLabel)}</span>
+              <span class="eyebrow">VIDEO KULIAH · ${esc(mat.meetingLabel).toUpperCase()}</span>
             </div>
             <h2 style="margin:0 0 6px; font-size:17px; font-weight:800;">${esc(mat.title)}</h2>
             <p class="secondary text-sm" style="margin:0;">${esc(mat.description || "")}</p>
@@ -1425,7 +1575,7 @@
               ${chapters
                 .map(
                   (ch, i) => `
-                <button class="chapter-btn ${i === activeChapIdx ? "active" : ""}" data-video-seek="${ch.time}">
+                <button class="chapter-btn ${i === 0 ? "active" : ""}" data-video-seek="${ch.time}" data-chapter-idx="${i}">
                   <span class="chapter-time">${esc(ch.label)}</span>
                   <span>${esc(ch.title)}</span>
                 </button>`
@@ -1543,10 +1693,10 @@
         <section class="error-box">
           <span class="pill pill-danger" style="margin-bottom:10px;">Berkas ditolak</span>
           <div class="fw-bold" style="font-size:14.5px; word-break:break-word;">${esc(uploadFlow.rejectedFileName)}</div>
-          <p style="margin:6px 0 14px; font-size:12.5px; color:#991B1B; line-height:1.45;">${esc(uploadFlow.errorMessage)}</p>
+          <p style="margin:6px 0 14px; font-size:12.5px; color:var(--status-danger); line-height:1.45;">${esc(uploadFlow.errorMessage)}</p>
 
           <input id="real-file-input" type="file" style="display:none;" />
-          <button class="btn btn-block" style="background:#FFFFFF; color:#B91C1C; border:1px solid #FCA5A5;" data-action="trigger-file-input">
+          <button class="btn btn-block" style="background:var(--bg-surface); color:var(--status-danger); border:1px solid var(--status-danger-border);" data-action="trigger-file-input">
             Pilih berkas lain / Ganti berkas
           </button>
         </section>`;
@@ -1555,6 +1705,7 @@
       uploadCardHtml = `
         <section class="card" style="border:1.5px solid var(--border-brand);">
           <span class="pill pill-info" style="margin-bottom:12px;">Berkas siap dikirim</span>
+          ${uploadFlow.errorMessage ? `<p class="secondary text-xs" role="status">${esc(uploadFlow.errorMessage)}</p>` : ""}
 
           <div class="row-gap-3" style="padding:12px; border-radius:12px; background:var(--bg-canvas); border:1px solid var(--border-subtle); margin-bottom:14px;">
             <img src="assets/icons/dokumen-pdf.svg" alt="" style="width:34px; height:34px; flex-shrink:0;" />
@@ -1607,7 +1758,7 @@
               ${svgIcon("info", 15, "#0B63CE")}
               <span>Aturan pengumpulan berkas</span>
             </div>
-            <div style="font-size:12.5px; font-weight:600; color:#1E3A8A; padding-left:23px;">${esc(task.rules.summary)}</div>
+            <div style="font-size:12.5px; font-weight:600; color:var(--brand-spada-blue); padding-left:23px;">${esc(task.rules.summary)}</div>
           </section>
 
           ${uploadCardHtml}
@@ -1636,12 +1787,12 @@
           <div class="grid-2">
             <div class="card">
               <div class="eyebrow" style="color:var(--text-muted);">JUMLAH SOAL</div>
-              <div class="fw-extra" style="font-size:19px; margin:4px 0 2px;">5 Soal</div>
-              <div class="secondary text-xs">4 Pilgan · 1 Esai</div>
+              <div class="fw-extra" style="font-size:19px; margin:4px 0 2px;">${q.questions.length} Soal</div>
+              <div class="secondary text-xs">${q.questions.filter((x) => x.type === "mcq").length} Pilgan · ${q.questions.filter((x) => x.type === "essay").length} Esai</div>
             </div>
             <div class="card">
               <div class="eyebrow" style="color:var(--text-muted);">DURASI KUIS</div>
-              <div class="fw-extra" style="font-size:19px; color:var(--brand-spada-blue); margin:4px 0 2px;">15 Menit</div>
+              <div class="fw-extra" style="font-size:19px; color:var(--brand-spada-blue); margin:4px 0 2px;">${q.durationMinutes} Menit</div>
               <div class="secondary text-xs">Timer aktif berjalan</div>
             </div>
           </div>
@@ -1649,8 +1800,9 @@
           <section class="card">
             <h3 style="margin:0 0 12px; font-size:14.5px; font-weight:700;">Aturan pengerjaan</h3>
             <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:10px; color:var(--text-secondary); font-size:12.5px;">
-              <li>Ketuk langsung nomor soal di bagian atas atau tombol daftar soal di bawah untuk berpindah cepat.</li>
+              <li>Ketuk tombol daftar soal di bagian bawah tengah untuk berpindah cepat antarsoal.</li>
               <li>Jawaban pilihan ganda maupun esai otomatis tersimpan di perangkat.</li>
+              <li>Waktu tetap berjalan saat keluar, memuat ulang, atau berpindah aplikasi. Jawaban dikirim otomatis saat waktu habis.</li>
               <li>Tinjau kelengkapan seluruh jawaban terlebih dulu sebelum konfirmasi kirim.</li>
             </ul>
           </section>
@@ -1664,20 +1816,26 @@
       </main>`;
   }
 
-  // S12 · Layar Soal Kuis (Ruangguru-inspired Inline 1-5 Pill Strip + Thumb-Zone Daftar Soal Button)
+  // S12 · Layar Soal Kuis (Exit Button + Compact Position Bar + Thumb-Zone Daftar Soal Button)
   function renderS12QuizPlay() {
     const qs = DATA.quiz.questions;
     const idx = Math.max(0, Math.min(state.quiz.currentIndex, qs.length - 1));
     const q = qs[idx];
     const currentAns = state.quiz.answers[q.id] || "";
     const answered = getQuizAnsweredCount();
+    const posPct = Math.round(((idx + 1) / qs.length) * 100);
 
     return `
       <main class="screen">
         <header class="ctx-header">
-          <div>
-            <div class="fw-extra" style="font-size:16px;">Soal ${idx + 1} dari ${qs.length}</div>
-            <div class="muted text-xs">${q.type === "essay" ? "Esai singkat" : q.tag === "STUDI KASUS" ? "Pilihan ganda · Studi kasus" : "Pilihan ganda"}</div>
+          <div class="ctx-header-left">
+            <button class="icon-btn on-light" data-action="confirm-exit-quiz" aria-label="Keluar dari kuis">
+              ${svgIcon("arrowLeft", 18, "currentColor")}
+            </button>
+            <div class="ctx-titles">
+              <div class="fw-extra" style="font-size:15.5px;">Kuis 1 IMK</div>
+              <div class="muted text-xs">${q.type === "essay" ? "Esai singkat" : q.tag === "STUDI KASUS" ? "Pilihan ganda · Studi kasus" : "Pilihan ganda"}</div>
+            </div>
           </div>
           <span class="pill pill-info" style="padding:6px 11px; font-size:12.5px;">
             ${svgIcon("clock", 13, "#0B63CE")}
@@ -1685,17 +1843,13 @@
           </span>
         </header>
 
-        <div class="quiz-strip" aria-label="Navigasi cepat nomor soal">
-          <div class="quiz-strip-pills">
-            ${qs
-              .map((item, i) => {
-                const ans = state.quiz.answers[item.id];
-                const isAns = ans && String(ans).trim().length > 0;
-                const isCur = i === idx;
-                const cls = isCur ? "current" : isAns ? "answered" : "";
-                return `<button class="quiz-pill ${cls}" data-jump-question="${i}" aria-label="Soal ${i + 1}${isAns ? " terjawab" : ""}">${i + 1}${isAns && !isCur ? "✓" : ""}</button>`;
-              })
-              .join("")}
+        <div class="quiz-strip" aria-label="Keterangan nomor soal">
+          <div class="quiz-pos-meta">
+            <span>Sedang mengerjakan: <strong>Soal ${idx + 1} dari ${qs.length}</strong></span>
+            <span>${answered}/${qs.length} terjawab</span>
+          </div>
+          <div class="prog-track subtle">
+            <div class="prog-fill" style="width:${posPct}%"></div>
           </div>
         </div>
 
@@ -1703,7 +1857,7 @@
           <section class="card" style="padding:18px;">
             <div class="eyebrow" style="margin-bottom:6px;">${esc(q.tag)}</div>
             ${q.heading ? `<h2 style="margin:0 0 10px; font-size:16px; font-weight:700;">${esc(q.heading)}</h2>` : ""}
-            <p style="margin:0; font-size:14px; line-height:1.58; color:#1E293B;">${esc(q.prompt)}</p>
+            <p style="margin:0; font-size:14px; line-height:1.58; color:var(--text-primary);">${esc(q.prompt)}</p>
 
             ${
               q.type === "essay"
@@ -1772,7 +1926,7 @@
         <div class="screen-scroll with-sticky-footer">
           <section class="info-box">
             <div class="fw-extra" style="font-size:15px; color:var(--brand-spada-blue);">${answered} dari ${qs.length} soal terjawab</div>
-            <div style="font-size:12px; color:#1E3A8A; margin-top:3px;">
+            <div style="font-size:12px; color:var(--brand-spada-blue); margin-top:3px;">
               ${answered === qs.length ? "Semua soal sudah terisi. Ketuk salah satu baris bila ingin mengubah jawaban." : "Masih ada soal yang belum dijawab. Ketuk baris soal untuk melengkapinya."}
             </div>
           </section>
@@ -1792,7 +1946,7 @@
                     : "Pilihan ganda · Belum dijawab";
                 return `
                   <button class="card-row-clickable" style="padding:12px 14px;" data-jump-question="${i}">
-                    <span class="meeting-badge ${ok ? "done" : ""}">0${i + 1}</span>
+                    <span class="meeting-badge ${ok ? "done" : ""}">${String(i + 1).padStart(2, "0")}</span>
                     <span style="flex:1; min-width:0;">
                       <span class="fw-bold" style="display:block; font-size:13.5px;">${esc(q.shortTitle)}</span>
                       <span class="muted text-xs" style="display:block; margin-top:2px;">${esc(meta)}</span>
@@ -1894,6 +2048,10 @@
                 <button class="toggle-switch ${state.settings.deadlineReminder ? "on" : ""}" data-action="toggle-reminder" role="switch" aria-checked="${state.settings.deadlineReminder}" aria-label="Pengingat tenggat tugas"></button>
               </div>
               <div class="receipt-item row-between">
+                <span class="fw-bold" style="font-size:13.5px;">Mode gelap</span>
+                <button class="toggle-switch ${state.settings.darkMode ? "on" : ""}" data-action="toggle-dark-mode" role="switch" aria-checked="${state.settings.darkMode}" aria-label="Mode gelap"></button>
+              </div>
+              <div class="receipt-item row-between">
                 <span class="fw-bold" style="font-size:13.5px;">Panduan uji T1–T4</span>
                 <button class="section-link" data-action="open-helper">Buka ›</button>
               </div>
@@ -1921,6 +2079,31 @@
      ======================================================================== */
 
   function renderOverlay() {
+    const dialog = document.getElementById("app-overlay-dialog");
+    const focused = dialog && dialog.open && dialog.dataset.overlayType === activeOverlay?.type && dialog.contains(document.activeElement)
+      ? document.activeElement : null;
+    const focusIdentity = focused ? Array.from(focused.attributes).find((attr) => attr.name === "id" || attr.name.startsWith("data-")) : null;
+    renderOverlayContent();
+    if (!dialog) return;
+    if (!activeOverlay) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+    const panel = dialog.querySelector("[data-overlay-panel]");
+    if (panel) {
+      dialog.setAttribute("aria-label", panel.getAttribute("aria-label"));
+      panel.removeAttribute("aria-label");
+    }
+    dialog.dataset.overlayType = activeOverlay.type;
+    const previousControl = focusIdentity && Array.from(dialog.querySelectorAll("button, input, a[href]")).find((el) => el.getAttribute(focusIdentity.name) === focusIdentity.value);
+    const focusTarget = previousControl || dialog.querySelector("input") ||
+      dialog.querySelector('[data-action="close-overlay"], .btn-neutral') || dialog.querySelector("button, a[href]");
+    if (focusTarget) focusTarget.setAttribute("autofocus", "");
+    if (!dialog.open) dialog.showModal();
+    else if (focusTarget) focusTarget.focus();
+  }
+
+  function renderOverlayContent() {
     const root = document.getElementById("overlay-root");
     if (!activeOverlay) {
       root.innerHTML = "";
@@ -1932,7 +2115,7 @@
       const c = getCourseById(activeOverlay.courseId);
       root.innerHTML = `
         <div class="sheet-backdrop centered" data-close-overlay="1">
-          <div class="modal-card" role="dialog" aria-modal="true" aria-label="Kelas belum diikuti">
+          <div class="modal-card" data-overlay-panel aria-label="Kelas belum diikuti">
             <div class="row-gap-3" style="margin-bottom:14px;">
               <span class="icon-square" style="background:var(--status-warning-soft); border-color:#FDE68A; color:#92400E;">
                 ${svgIcon("lock", 20, "#92400E")}
@@ -1945,7 +2128,7 @@
             <p class="secondary text-sm" style="margin:0 0 12px;">
               Dosen: <strong>${esc(c.lecturer)}</strong> (${esc(c.kelas)})
             </p>
-            <div style="padding:12px 14px; border-radius:12px; background:var(--bg-canvas); border:1px solid var(--border-subtle); font-size:12.5px; color:#334155; margin-bottom:18px;">
+            <div style="padding:12px 14px; border-radius:12px; background:var(--bg-canvas); border:1px solid var(--border-subtle); font-size:12.5px; color:var(--text-secondary); margin-bottom:18px;">
               Kamu belum terdaftar (<em>enroll</em>) di kelas ini sehingga materi dan tugasnya belum dapat diakses. Lakukan enroll menggunakan enrollment key dari dosen pengampu terlebih dulu.
             </div>
             <div class="stack-2">
@@ -1965,11 +2148,11 @@
       const c = getCourseById(activeOverlay.courseId);
       root.innerHTML = `
         <div class="sheet-backdrop centered" data-close-overlay="1">
-          <div class="modal-card" role="dialog" aria-modal="true" aria-label="Cakupan pratinjau prototipe">
+          <div class="modal-card" data-overlay-panel aria-label="Cakupan pratinjau prototipe">
             <span class="pill pill-success" style="margin-bottom:10px;">Berhasil diikuti</span>
             <h2 style="margin:0 0 4px; font-size:17px; font-weight:800;">${esc(c.title)}</h2>
             <p class="secondary text-xs" style="margin:0 0 14px;">${esc(c.lecturer)} · ${esc(c.kelas)}</p>
-            <div style="padding:12px 14px; border-radius:12px; background:var(--brand-spada-soft); border:1px solid var(--border-brand); font-size:12.5px; color:#1E3A8A; margin-bottom:18px;">
+            <div style="padding:12px 14px; border-radius:12px; background:var(--brand-spada-soft); border:1px solid var(--border-brand); font-size:12.5px; color:var(--brand-spada-blue); margin-bottom:18px;">
               Keanggotaan kelas ini sudah tersimpan. Pada prototipe V1 ini, konten penuh (materi, video, tugas T3, dan kuis T4) difokuskan pada kelas <strong>Interaksi Manusia &amp; Komputer — Kelas A</strong>.
             </div>
             <div class="stack-2">
@@ -1989,7 +2172,7 @@
 
       root.innerHTML = `
         <div class="sheet-backdrop" data-close-overlay="1">
-          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Filter fakultas, prodi, dan semester UNS">
+          <div class="sheet-panel" data-overlay-panel aria-label="Filter fakultas, prodi, dan semester UNS">
             <div class="sheet-handle"></div>
             <div class="row-between" style="margin-bottom:4px;">
               <h2 style="margin:0; font-size:18px; font-weight:800;">Filter kelas UNS</h2>
@@ -2053,7 +2236,7 @@
                 scopeHint
                   ? `<div style="padding:10px 12px; border-radius:12px; background:var(--status-warning-soft); color:var(--status-warning); font-size:12px; font-weight:600;">${esc(scopeHint)}</div>`
                   : readyToApply
-                  ? `<div style="padding:10px 12px; border-radius:12px; background:var(--brand-spada-soft); border:1px solid var(--border-brand); font-size:12px; color:#1E3A8A;">Siap diterapkan: <strong>${esc(draftFilterState.faculty)} › ${esc(draftFilterState.prodi)} › Semester ${draftFilterState.semester}</strong></div>`
+                  ? `<div style="padding:10px 12px; border-radius:12px; background:var(--brand-spada-soft); border:1px solid var(--border-brand); font-size:12px; color:var(--brand-spada-blue);">Siap diterapkan: <strong>${esc(draftFilterState.faculty)} › ${esc(draftFilterState.prodi)} › Semester ${draftFilterState.semester}</strong></div>`
                   : `<div style="padding:10px 12px; border-radius:12px; background:var(--bg-canvas); border:1px solid var(--border-subtle); font-size:12px; color:var(--text-muted);">Lengkapi pilihan Fakultas, Prodi, dan Semester.</div>`
               }
             </div>
@@ -2072,7 +2255,7 @@
       const enrolled = getEnrolledCourses();
       root.innerHTML = `
         <div class="sheet-backdrop" data-close-overlay="1">
-          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Filter mata kuliah pada Cari Materi">
+          <div class="sheet-panel" data-overlay-panel aria-label="Filter mata kuliah pada Cari Materi">
             <div class="sheet-handle"></div>
             <h2 style="margin:0 0 4px; font-size:18px; font-weight:800;">Filter mata kuliah</h2>
             <p class="muted text-xs" style="margin:0 0 16px;">Hanya mata kuliah yang sudah kamu ikuti yang ditampilkan.</p>
@@ -2104,7 +2287,7 @@
       const enrolled = getEnrolledCourses();
       root.innerHTML = `
         <div class="sheet-backdrop" data-close-overlay="1">
-          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Filter mata kuliah pada Tugas">
+          <div class="sheet-panel" data-overlay-panel aria-label="Filter mata kuliah pada Tugas">
             <div class="sheet-handle"></div>
             <h2 style="margin:0 0 4px; font-size:18px; font-weight:800;">Filter mata kuliah</h2>
             <p class="muted text-xs" style="margin:0 0 16px;">Pilih mata kuliah untuk menyaring daftar tugas dan kuis.</p>
@@ -2136,7 +2319,7 @@
       const taskId = activeOverlay.taskId;
       root.innerHTML = `
         <div class="sheet-backdrop centered" data-close-overlay="1">
-          <div class="modal-card" role="dialog" aria-modal="true" aria-label="Konfirmasi batal pengumpulan tugas">
+          <div class="modal-card" data-overlay-panel aria-label="Konfirmasi batal pengumpulan tugas">
             <span class="pill pill-danger" style="margin-bottom:10px;">Batalkan pengumpulan</span>
             <h2 style="margin:0 0 6px; font-size:17px; font-weight:800;">Tarik kembali berkas tugas?</h2>
             <p class="secondary text-sm" style="margin:0 0 18px;">
@@ -2159,7 +2342,7 @@
 
       root.innerHTML = `
         <div class="sheet-backdrop" data-close-overlay="1">
-          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Masukkan enrollment key">
+          <div class="sheet-panel" data-overlay-panel aria-label="Masukkan enrollment key">
             <div class="sheet-handle"></div>
             <div class="row-gap-3" style="margin-bottom:18px;">
               <img src="assets/icons/enrollment-key.svg" alt="" style="width:42px; height:42px;" />
@@ -2203,12 +2386,12 @@
       const course = getCourseById(activeOverlay.courseId);
       root.innerHTML = `
         <div class="sheet-backdrop" data-close-overlay="1">
-          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Informasi akses dibatasi">
+          <div class="sheet-panel" data-overlay-panel aria-label="Informasi akses dibatasi">
             <div class="sheet-handle"></div>
             <span class="pill pill-warning" style="margin-bottom:10px;">Akses dibatasi</span>
             <h2 style="margin:0 0 6px; font-size:18px; font-weight:800;">${esc(course.title)} (${esc(course.kelas)})</h2>
             <p class="secondary text-sm" style="margin:0 0 14px;">Dosen pengampu: <strong>${esc(course.lecturer)}</strong></p>
-            <div style="padding:14px; border-radius:12px; background:var(--bg-canvas); border:1px solid var(--border-subtle); font-size:13px; color:#334155; margin-bottom:18px;">
+            <div style="padding:14px; border-radius:12px; background:var(--bg-canvas); border:1px solid var(--border-subtle); font-size:13px; color:var(--text-secondary); margin-bottom:18px;">
               Kelas ini hanya dibuka untuk mahasiswa yang terdaftar pada <strong>${esc(course.kelas)}</strong>. Kamu sudah terdaftar pada <strong>Interaksi Manusia &amp; Komputer — Kelas A</strong>, atau hubungi dosen pengampu bila memerlukan enrollment key.
             </div>
             <div class="stack-2">
@@ -2231,7 +2414,7 @@
 
       root.innerHTML = `
         <div class="sheet-backdrop" data-close-overlay="1">
-          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Navigasi nomor soal">
+          <div class="sheet-panel" data-overlay-panel aria-label="Navigasi nomor soal">
             <div class="sheet-handle"></div>
             <h2 style="margin:0; font-size:18px; font-weight:800;">Daftar nomor soal</h2>
             <p class="secondary text-xs" style="margin:4px 0 16px;">${answered} dari ${qs.length} soal terjawab · Ketuk nomor untuk melompat</p>
@@ -2271,13 +2454,34 @@
       return;
     }
 
+    // Confirm Exit Quiz Modal (S12)
+    if (activeOverlay.type === "confirm-exit-quiz") {
+      const answered = getQuizAnsweredCount();
+      const total = DATA.quiz.questions.length;
+      root.innerHTML = `
+        <div class="sheet-backdrop centered" data-close-overlay="1">
+          <div class="modal-card" data-overlay-panel aria-label="Konfirmasi keluar dari kuis">
+            <span class="pill pill-warning" style="margin-bottom:10px;">Keluar dari kuis</span>
+            <h2 style="margin:0 0 6px; font-size:17px; font-weight:800;">Keluar dari pengerjaan kuis?</h2>
+            <p class="secondary text-sm" style="margin:0 0 18px;">
+              Progresmu (<strong>${answered} dari ${total} soal terjawab</strong>) tetap tersimpan di perangkat. Waktu tetap berjalan; lanjutkan sebelum waktu habis.
+            </p>
+            <div class="row-gap-2">
+              <button class="btn btn-neutral" style="flex:1;" data-action="close-overlay">Lanjut kerjakan</button>
+              <button class="btn btn-danger-soft" style="flex:1;" data-action="do-exit-quiz">Ya, keluar</button>
+            </div>
+          </div>
+        </div>`;
+      return;
+    }
+
     // Confirm Quiz Submit
     if (activeOverlay.type === "confirm-quiz") {
       const answered = getQuizAnsweredCount();
       const total = DATA.quiz.questions.length;
       root.innerHTML = `
         <div class="sheet-backdrop" data-close-overlay="1">
-          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Konfirmasi kirim jawaban kuis">
+          <div class="sheet-panel" data-overlay-panel aria-label="Konfirmasi kirim jawaban kuis">
             <div class="sheet-handle"></div>
             <h2 style="margin:0 0 6px; font-size:18px; font-weight:800;">Kirim semua jawaban kuis?</h2>
             <p class="secondary text-sm" style="margin:0 0 18px;">
@@ -2296,17 +2500,17 @@
     if (activeOverlay.type === "helper") {
       const t = state.telemetry;
       const checks = [
-        { code: "T1", done: t.t1Done, title: "Akses Materi PPT", desc: "Buka IMK Kelas A → Pertemuan 3 → Slide Usability & Heuristik." },
-        { code: "T2", done: t.t2Done, title: "Putar Video Pembahasan", desc: "Buka IMK Kelas A → Pertemuan 3 → Video Studi kasus mobile usability." },
+        { code: "T1", done: t.t1Done, title: "Akses Materi PPT", desc: "Buka IMK Kelas A → Pertemuan 3 → PPT From User Needs to Design." },
+        { code: "T2", done: t.t2Done, title: "Putar Video Kuliah", desc: "Buka IMK Kelas A → Pertemuan 1 → Video Pengenalan HCI, lalu putar sampai video berjalan." },
         { code: "T3", done: t.t3Done, title: "Unggah Tugas + Validasi Berkas", desc: "Buka Tugas 2 → pilih berkas non-PDF/besar (uji error) → ganti berkas .pdf ≤20MB → Kirim (bisa dibatalkan/unsubmit)." },
-        { code: "T4", done: t.t4Done, title: "Kuis 5 Soal + Navigasi & Esai", desc: "Kerjakan Kuis 1 (4 Pilgan + 1 Esai), lompat antarsoal via strip/daftar soal, Tinjau, lalu Kirim." },
+        { code: "T4", done: t.t4Done, title: "Kuis 10 Soal + Navigasi & Esai", desc: "Kerjakan Kuis 1 (8 Pilgan + 2 Esai), lompat antarsoal via daftar soal, Tinjau, lalu Kirim." },
         { code: "K05", done: t.enrolDone, title: "Filter & Enroll Kelas UNS", desc: "Buka Cari kelas di UNS → aktifkan filter FATISDA › S1 Informatika › Sem 5 → enroll (mis. ML-2026)." },
-        { code: "EX", done: t.searchMaterialDone, title: "Cari Materi Kelas Saya", desc: "Buka tab Cari Materi, filter mata kuliah & jenis berkas, lalu buka materi." }
+        { code: "EX", done: t.searchMaterialDone, title: "Cari Materi & Kelas", desc: "Buka tab Cari Materi, filter mata kuliah & jenis berkas, atau akses Cari kelas di UNS." }
       ];
 
       root.innerHTML = `
         <div class="sheet-backdrop" data-close-overlay="1">
-          <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Panduan Uji Prototipe T1 sampai T4">
+          <div class="sheet-panel" data-overlay-panel aria-label="Panduan Uji Prototipe T1 sampai T4">
             <div class="sheet-handle"></div>
             <div class="row-between" style="margin-bottom:4px;">
               <h2 style="margin:0; font-size:17.5px; font-weight:800;">Panduan Uji T1–T4</h2>
@@ -2348,6 +2552,10 @@
      ======================================================================== */
 
   function render() {
+    pdfRenderVersion += 1;
+    if (pdfRenderTask) pdfRenderTask.cancel();
+    if (pdfState.fsOpen) closeDocFullscreen();
+    document.documentElement.dataset.theme = state.settings.darkMode ? "dark" : "light";
     const app = document.getElementById("app");
     let html = "";
     switch (route.name) {
@@ -2402,13 +2610,55 @@
     }
 
     const scrubber = document.getElementById("video-scrubber");
-    if (scrubber) {
+    const vid = document.getElementById("real-video-el");
+    if (vid) {
+      bindRealVideo(vid, scrubber);
+    } else if (scrubber) {
       scrubber.addEventListener("input", (e) => {
         videoState.currentSec = parseInt(e.target.value, 10) || 0;
         const lbl = document.getElementById("video-cur-time");
         if (lbl) lbl.textContent = ST.formatTimer(videoState.currentSec);
       });
-      scrubber.addEventListener("change", () => render());
+    }
+
+    const pdfCanvas = document.getElementById("pdf-canvas");
+    if (pdfCanvas && route.name === "ppt") {
+      const found = findMaterialById(route.params.materialId || "imk-m3-ppt");
+      if (found && found.material.pdfUrl) {
+        mountPdfViewer(found.material);
+      }
+    }
+
+    const pdfScrubber = document.getElementById("pdf-page-scrubber");
+    if (pdfScrubber) {
+      pdfScrubber.addEventListener("input", (e) => {
+        currentSlideIdx = parseInt(e.target.value, 10) || 0;
+        const found = findMaterialById(route.params.materialId || "imk-m3-ppt");
+        if (found && found.material.pdfUrl) renderPdfPage(found.material, currentSlideIdx + 1);
+      });
+    }
+
+    const fsScrubber = document.getElementById("fs-page-scrubber");
+    if (fsScrubber) {
+      fsScrubber.addEventListener("input", (e) => {
+        currentSlideIdx = parseInt(e.target.value, 10) || 0;
+        const found = findMaterialById(route.params.materialId || "imk-m3-ppt");
+        if (found && found.material.pdfUrl) renderPdfPage(found.material, currentSlideIdx + 1);
+      });
+    }
+
+    const dlg = document.getElementById("media-fs-dialog");
+    if (dlg) {
+      dlg.addEventListener("close", () => {
+        if (dlg.open || dlg !== document.getElementById("media-fs-dialog")) return;
+        pdfState.fsOpen = false;
+        clearPdfScrollFullscreen();
+        unlockScreenOrientation();
+        if (document.fullscreenElement === document.getElementById("doc-fs-viewer")) document.exitFullscreen().catch(() => {});
+        pdfState.nativeFullscreen = false;
+        const found = findMaterialById(route.params.materialId || "imk-m3-ppt");
+        if (found && found.material.pdfUrl) renderPdfPage(found.material, currentSlideIdx + 1);
+      });
     }
 
     const essayInp = document.getElementById("essay-input");
@@ -2433,6 +2683,500 @@
         if (!file) return;
         validateSelectedFile(file.name, file.size / (1024 * 1024));
       });
+    }
+  }
+
+  function lockScreenOrientation(mode) {
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock(mode).catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  function unlockScreenOrientation() {
+    try {
+      if (screen.orientation && screen.orientation.unlock) {
+        screen.orientation.unlock();
+      }
+    } catch (e) {}
+  }
+
+  function scheduleVideoHudAutoHide() {
+    clearTimeout(videoState.hudTimerId);
+    const stage = document.getElementById("video-stage");
+    if (!stage) return;
+    stage.classList.add("hud-visible");
+    if (videoState.playing) {
+      videoState.hudTimerId = setTimeout(() => {
+        const st = document.getElementById("video-stage");
+        if (st && videoState.playing) st.classList.remove("hud-visible");
+      }, 2800);
+    }
+  }
+
+  function updateVideoPlayHud(playing) {
+    videoState.playing = playing;
+    const stage = document.getElementById("video-stage");
+    const btn = document.getElementById("video-play-btn");
+    const status = document.getElementById("video-hud-status");
+    if (stage) stage.classList.toggle("is-playing", playing);
+    if (btn) {
+      btn.setAttribute("aria-label", playing ? "Jeda video" : "Putar video");
+      btn.innerHTML = playing
+        ? `<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="3" y="2" width="4" height="14" rx="1.5" fill="white"/><rect x="11" y="2" width="4" height="14" rx="1.5" fill="white"/></svg>`
+        : `<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M5 3.2C5 2.42 5.85 1.94 6.52 2.34L15.18 7.64C15.81 8.03 15.81 8.97 15.18 9.36L6.52 14.66C5.85 15.06 5 14.58 5 13.8V3.2Z" fill="white"/></svg>`;
+    }
+    if (status) status.textContent = playing ? "Sedang diputar..." : "Ketuk untuk memutar video";
+    scheduleVideoHudAutoHide();
+  }
+
+  function syncActiveChapter(curSec) {
+    const btns = document.querySelectorAll(".chapter-btn[data-video-seek]");
+    let activeIdx = 0;
+    btns.forEach((b, i) => {
+      if (curSec >= (parseInt(b.dataset.videoSeek, 10) || 0)) activeIdx = i;
+    });
+    btns.forEach((b, i) => b.classList.toggle("active", i === activeIdx));
+  }
+
+  function syncVideoTimeEls(cur, dur) {
+    const scrub = document.getElementById("video-scrubber");
+    const fsScrub = document.getElementById("video-fs-scrubber");
+    const curEl = document.getElementById("video-cur-time");
+    const fsCurEl = document.getElementById("video-fs-cur-time");
+    const totEl = document.getElementById("video-total-time");
+    const fsTotEl = document.getElementById("video-fs-total-time");
+    if (dur) {
+      if (scrub) scrub.max = String(dur);
+      if (fsScrub) fsScrub.max = String(dur);
+      if (totEl) totEl.textContent = ST.formatTimer(dur);
+      if (fsTotEl) fsTotEl.textContent = ST.formatTimer(dur);
+    }
+    if (cur !== null && cur !== undefined) {
+      if (scrub) scrub.value = String(cur);
+      if (fsScrub) fsScrub.value = String(cur);
+      if (curEl) curEl.textContent = ST.formatTimer(cur);
+      if (fsCurEl) fsCurEl.textContent = ST.formatTimer(cur);
+    }
+  }
+
+  function toggleVideoFullscreen() {
+    const player = document.getElementById("video-player");
+    const vid = document.getElementById("real-video-el");
+    if (!player) return;
+
+    const isCurrentlyFs = Boolean(document.fullscreenElement === player || player.classList.contains("is-fullscreen"));
+    if (isCurrentlyFs) {
+      player.classList.remove("is-fullscreen");
+      videoState.fullscreen = false;
+      unlockScreenOrientation();
+      if (document.fullscreenElement === player) document.exitFullscreen().catch(() => {});
+      scheduleVideoHudAutoHide();
+      return;
+    }
+
+    videoState.fullscreen = true;
+    player.classList.add("is-fullscreen");
+    if (player.requestFullscreen) {
+      player.requestFullscreen().then(() => lockScreenOrientation("landscape")).catch(() => {});
+    } else if (vid && vid.webkitEnterFullscreen) {
+      // iOS Safari fallback if Fullscreen API on container is unavailable
+      vid.webkitEnterFullscreen();
+    }
+    scheduleVideoHudAutoHide();
+  }
+
+  function bindRealVideo(vid, scrubber) {
+    const fsScrubber = document.getElementById("video-fs-scrubber");
+    const stage = document.getElementById("video-stage");
+    vid.muted = Boolean(videoState.muted);
+
+    vid.addEventListener("loadedmetadata", () => {
+      const dur = Math.floor(vid.duration || 0);
+      videoState.durationSec = dur;
+      syncVideoTimeEls(Math.floor(vid.currentTime || 0), dur);
+    });
+    vid.addEventListener("timeupdate", () => {
+      const cur = Math.floor(vid.currentTime || 0);
+      videoState.currentSec = cur;
+      syncVideoTimeEls(cur, null);
+      syncActiveChapter(cur);
+    });
+    vid.addEventListener("play", () => updateVideoPlayHud(true));
+    vid.addEventListener("playing", () => {
+      const found = findMaterialById(route.params.materialId);
+      if (found && found.material.isT2Target && !state.telemetry.t2Done) {
+        state.telemetry.t2Done = true;
+        ST.saveState(state);
+      }
+    });
+    vid.addEventListener("pause", () => updateVideoPlayHud(false));
+    vid.addEventListener("ended", () => updateVideoPlayHud(false));
+
+    if (stage) {
+      stage.addEventListener("click", (e) => {
+        if (e.target.closest("button, input")) {
+          scheduleVideoHudAutoHide();
+          return;
+        }
+        if (stage.classList.contains("hud-visible") && videoState.playing) {
+          stage.classList.remove("hud-visible");
+        } else {
+          scheduleVideoHudAutoHide();
+        }
+      });
+    }
+
+    const onScrub = (e) => {
+      const sec = parseInt(e.target.value, 10) || 0;
+      vid.currentTime = sec;
+      videoState.currentSec = sec;
+      syncVideoTimeEls(sec, null);
+      syncActiveChapter(sec);
+      scheduleVideoHudAutoHide();
+    };
+    if (scrubber) scrubber.addEventListener("input", onScrub);
+    if (fsScrubber) fsScrubber.addEventListener("input", onScrub);
+  }
+
+  let pdfScrollObserver = null;
+  let pdfScrollVersion = 0;
+  const pdfScrollRenderTasks = new Set();
+
+  function clearPdfScrollFullscreen() {
+    pdfScrollVersion += 1;
+    if (pdfScrollObserver) pdfScrollObserver.disconnect();
+    pdfScrollObserver = null;
+    pdfScrollRenderTasks.forEach((task) => task.cancel());
+    pdfScrollRenderTasks.clear();
+    const list = document.getElementById("fs-pdf-scroll-list");
+    if (list) list.replaceChildren();
+  }
+
+  async function mountPdfScrollFullscreen(mat) {
+    const listEl = document.getElementById("fs-pdf-scroll-list");
+    const stageEl = document.getElementById("fs-stage");
+    const pdfDoc = pdfDocCache[mat.pdfUrl];
+    if (!listEl || !stageEl || !pdfState.fsOpen) return;
+    clearPdfScrollFullscreen();
+    const version = pdfScrollVersion;
+    const isCurrent = () => version === pdfScrollVersion && pdfState.fsOpen && listEl.isConnected;
+    if (!pdfDoc) {
+      listEl.innerHTML = '<p class="pdf-status-msg">Memuat dokumen...</p>';
+      return;
+    }
+
+    const total = pdfDoc.numPages;
+    let firstPage;
+    try { firstPage = await pdfDoc.getPage(currentSlideIdx + 1); }
+    catch (err) {
+      if (isCurrent()) listEl.innerHTML = `<p class="pdf-status-msg">Gagal memuat halaman. Tutup lalu coba lagi, atau <a href="${esc(mat.pdfUrl)}" target="_blank" rel="noopener">buka PDF langsung</a>.</p>`;
+      return;
+    }
+    if (!isCurrent()) return;
+    const vp1 = firstPage.getViewport({ scale: 1 });
+    const aspect = vp1.height / vp1.width;
+    const targetW = Math.min(780, Math.max(260, stageEl.clientWidth - 24));
+    const estH = Math.round(targetW * aspect);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const isNearby = (slot) => {
+      const rect = slot.getBoundingClientRect();
+      const stageRect = stageEl.getBoundingClientRect();
+      return rect.bottom >= stageRect.top - stageEl.clientHeight * 2 && rect.top <= stageRect.bottom + stageEl.clientHeight * 2;
+    };
+
+    listEl.innerHTML = Array.from({ length: total }, (_, i) => `
+      <div class="fs-pdf-page-slot" data-pdf-page="${i + 1}" style="min-height:${estH}px; aspect-ratio:${vp1.width} / ${vp1.height};">
+        <span class="pdf-status-msg" style="color:#94A3B8;">Memuat halaman ${i + 1}...</span>
+        <span class="fs-pdf-page-num">${i + 1} / ${total}</span>
+      </div>`).join("");
+
+    const renderSlot = async (slot) => {
+      if (slot.dataset.rendered) return;
+      slot.dataset.rendered = "1";
+      const pNum = parseInt(slot.dataset.pdfPage, 10);
+      let task;
+      try {
+        const page = await pdfDoc.getPage(pNum);
+        if (!isCurrent() || !slot.isConnected) return;
+        const baseVp = page.getViewport({ scale: 1 });
+        const slotW = Math.max(260, slot.clientWidth || targetW);
+        const cssScale = slotW / baseVp.width;
+        const vp = page.getViewport({ scale: cssScale * dpr });
+        const canvas = document.createElement("canvas");
+        canvas.width = vp.width;
+        canvas.height = vp.height;
+        canvas.style.width = `${slotW}px`;
+        canvas.style.height = `${Math.round(baseVp.height * cssScale)}px`;
+        task = page.render({ canvasContext: canvas.getContext("2d"), viewport: vp });
+        pdfScrollRenderTasks.add(task);
+        await task.promise;
+        if (!isCurrent() || !slot.isConnected) return;
+        if (!isNearby(slot)) {
+          canvas.width = 0;
+          canvas.height = 0;
+          delete slot.dataset.rendered;
+          return;
+        }
+        slot.style.aspectRatio = `${baseVp.width} / ${baseVp.height}`;
+        slot.style.minHeight = "";
+        slot.innerHTML = "";
+        slot.appendChild(canvas);
+        const badge = document.createElement("span");
+        badge.className = "fs-pdf-page-num";
+        badge.textContent = `${pNum} / ${total}`;
+        slot.appendChild(badge);
+      } catch (e) {
+        delete slot.dataset.rendered;
+        if (isCurrent() && e.name !== "RenderingCancelledException") {
+          slot.innerHTML = `<p class="pdf-status-msg">Halaman ${pNum} gagal dimuat. Tutup lalu coba lagi.</p>`;
+        }
+      } finally {
+        if (task) pdfScrollRenderTasks.delete(task);
+      }
+    };
+
+    const updateCurrentPage = () => {
+      if (!isCurrent()) return;
+      const stageRect = stageEl.getBoundingClientRect();
+      let bestPage = currentSlideIdx + 1;
+      let largestVisible = 0;
+      listEl.querySelectorAll(".fs-pdf-page-slot").forEach((slot) => {
+        const rect = slot.getBoundingClientRect();
+        const visible = Math.max(0, Math.min(rect.bottom, stageRect.bottom) - Math.max(rect.top, stageRect.top));
+        if (visible > largestVisible) { largestVisible = visible; bestPage = Number(slot.dataset.pdfPage); }
+        // Keep nearby pages; release distant bitmap buffers after scrolling.
+        if (rect.bottom < stageRect.top - stageEl.clientHeight * 2 || rect.top > stageRect.bottom + stageEl.clientHeight * 2) {
+          const canvas = slot.querySelector("canvas");
+          if (canvas) { canvas.width = 0; canvas.height = 0; canvas.remove(); delete slot.dataset.rendered; }
+        }
+      });
+      currentSlideIdx = bestPage - 1;
+      const topEl = document.getElementById("fs-page-top");
+      if (topEl) topEl.textContent = `HALAMAN ${bestPage} / ${total}`;
+    };
+    stageEl.onscroll = updateCurrentPage;
+
+    pdfScrollObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            renderSlot(entry.target);
+          }
+        });
+        updateCurrentPage();
+      },
+      { root: stageEl, rootMargin: "320px 0px", threshold: [0.01, 0.35] }
+    );
+
+    listEl.querySelectorAll(".fs-pdf-page-slot").forEach((slot) => pdfScrollObserver.observe(slot));
+
+    const targetSlot = listEl.querySelector(`[data-pdf-page="${currentSlideIdx + 1}"]`);
+    if (targetSlot) {
+      targetSlot.scrollIntoView({ block: "start", behavior: "instant" });
+      renderSlot(targetSlot);
+    }
+  }
+
+  function openDocFullscreen() {
+    const dlg = document.getElementById("media-fs-dialog");
+    const found = findMaterialById(route.params.materialId || "imk-m3-ppt");
+    if (!dlg || !found || !found.material.pdfUrl) return;
+
+    pdfState.fsOpen = true;
+    const opening = ++pdfOpenVersion;
+    dlg.classList.remove("hud-hidden");
+    if (!dlg.open) dlg.showModal();
+    updateFullscreenPdfStatus(found.material);
+
+    const targetOrientation = found.material.type === "PPT" ? "landscape" : "portrait";
+    const viewer = document.getElementById("doc-fs-viewer");
+    if (viewer && viewer.requestFullscreen) {
+      viewer.requestFullscreen().then(() => {
+        if (!dlg.open || opening !== pdfOpenVersion) {
+          if (document.fullscreenElement === viewer && !pdfState.fsOpen) document.exitFullscreen().catch(() => {});
+          return;
+        }
+        pdfState.nativeFullscreen = true;
+        lockScreenOrientation(targetOrientation);
+      }).catch(() => {
+        // The modal remains a viewport-sized reader when native fullscreen is unavailable.
+        if (opening === pdfOpenVersion) pdfState.nativeFullscreen = false;
+      });
+    }
+    requestAnimationFrame(() => {
+      if (found.material.type === "PDF") mountPdfScrollFullscreen(found.material);
+      else renderPdfPage(found.material, currentSlideIdx + 1);
+    });
+  }
+
+  function closeDocFullscreen() {
+    const dlg = document.getElementById("media-fs-dialog");
+    pdfState.fsOpen = false;
+    pdfOpenVersion += 1;
+    pdfState.nativeFullscreen = false;
+    clearPdfScrollFullscreen();
+    unlockScreenOrientation();
+    if (document.fullscreenElement === document.getElementById("doc-fs-viewer")) document.exitFullscreen().catch(() => {});
+    if (dlg && dlg.open) dlg.close();
+  }
+
+  async function mountPdfViewer(mat) {
+    const statusEl = document.getElementById("pdf-status-msg");
+    const canvas = document.getElementById("pdf-canvas");
+    const isCurrent = () => canvas === document.getElementById("pdf-canvas") && route.name === "ppt";
+    if (!window.pdfjsLib) {
+      pdfLoadErrors[mat.pdfUrl] = true;
+      updateFullscreenPdfStatus(mat);
+      if (statusEl) {
+        statusEl.innerHTML = `Pratinjau membutuhkan koneksi PDF.js. <a href="${esc(mat.pdfUrl)}" target="_blank" style="color:var(--brand-spada-blue); font-weight:700;">Buka berkas langsung</a>`;
+      }
+      return;
+    }
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    try {
+      delete pdfLoadErrors[mat.pdfUrl];
+      let pdfDoc = pdfDocCache[mat.pdfUrl];
+      if (!pdfDoc) {
+        pdfDoc = await window.pdfjsLib.getDocument(mat.pdfUrl).promise;
+        pdfDocCache[mat.pdfUrl] = pdfDoc;
+      }
+      if (!isCurrent()) return;
+      pdfState.url = mat.pdfUrl;
+      pdfState.numPages = pdfDoc.numPages;
+      updateFullscreenPdfStatus(mat);
+      await renderPdfPage(mat, currentSlideIdx + 1);
+      if (isCurrent() && pdfState.fsOpen && mat.type === "PDF") await mountPdfScrollFullscreen(mat);
+    } catch (err) {
+      pdfLoadErrors[mat.pdfUrl] = true;
+      if (isCurrent()) updateFullscreenPdfStatus(mat);
+      if (isCurrent() && statusEl) {
+        statusEl.innerHTML = `Gagal memuat pratinjau langsung (jalankan lewat server lokal/Vercel). <a href="${esc(mat.downloadUrl || mat.pdfUrl)}" download="${esc(mat.fileName)}" style="color:var(--brand-spada-blue); font-weight:700;">Unduh berkas</a>`;
+        const list = document.getElementById("fs-pdf-scroll-list");
+        if (pdfState.fsOpen && list) list.innerHTML = `<p class="pdf-status-msg">Dokumen gagal dimuat. Tutup pembaca, lalu coba lagi.</p>`;
+      }
+    }
+  }
+
+  function updateFullscreenPdfStatus(mat) {
+    const status = document.getElementById("fs-status-msg");
+    if (!status) return;
+    const failed = pdfLoadErrors[mat.pdfUrl] || !window.pdfjsLib;
+    status.hidden = Boolean(pdfDocCache[mat.pdfUrl]) && !failed;
+    status.innerHTML = failed
+      ? `Pratinjau gagal dimuat. <a href="${esc(mat.pdfUrl)}" target="_blank" rel="noopener">Buka PDF langsung</a> atau tutup lalu coba lagi.`
+      : "Memuat dokumen...";
+  }
+
+  async function renderPdfPage(mat, pageNum) {
+    const version = ++pdfRenderVersion;
+    const previous = pdfRenderTask;
+    if (previous) {
+      previous.cancel();
+      try { await previous.promise; } catch (err) { /* Cancellation releases the canvas for the newest request. */ }
+    }
+    if (version !== pdfRenderVersion) return;
+    const pdfDoc = pdfDocCache[mat.pdfUrl];
+    const canvas = document.getElementById("pdf-canvas");
+    const statusEl = document.getElementById("pdf-status-msg");
+    const wrap = document.getElementById("pdf-canvas-wrap");
+    if (!pdfDoc || !canvas || !wrap) return;
+    const fsStatus = document.getElementById("fs-status-msg");
+    if (fsStatus) fsStatus.hidden = true;
+
+    const total = pdfDoc.numPages;
+    const safePage = Math.max(1, Math.min(pageNum, total));
+    currentSlideIdx = safePage - 1;
+
+    const unitLabel = mat.type === "PPT" ? "SLIDE" : "HALAMAN";
+    const topEl = document.getElementById("pdf-page-top");
+    const cntEl = document.getElementById("pdf-page-counter");
+    const scrubLbl = document.getElementById("pdf-scrubber-label");
+    const scrub = document.getElementById("pdf-page-scrubber");
+    const prevBtn = document.getElementById("pdf-prev-btn");
+    const nextBtn = document.getElementById("pdf-next-btn");
+
+    const fsTopEl = document.getElementById("fs-page-top");
+    const fsCntEl = document.getElementById("fs-page-counter");
+    const fsScrub = document.getElementById("fs-page-scrubber");
+    const fsPrevBtn = document.getElementById("fs-prev-btn");
+    const fsNextBtn = document.getElementById("fs-next-btn");
+
+    if (topEl) topEl.textContent = `${unitLabel} ${safePage} / ${total}`;
+    if (cntEl) cntEl.textContent = `${safePage} / ${total}`;
+    if (scrubLbl) scrubLbl.textContent = `${safePage} / ${total}`;
+    if (scrub) { scrub.max = String(total - 1); scrub.value = String(safePage - 1); }
+    if (prevBtn) { prevBtn.disabled = safePage === 1; prevBtn.style.opacity = safePage === 1 ? "0.45" : "1"; }
+    if (nextBtn) nextBtn.textContent = safePage === total ? "Selesai" : "Berikutnya";
+
+    if (fsTopEl) fsTopEl.textContent = `${unitLabel} ${safePage} / ${total}`;
+    if (fsCntEl) fsCntEl.textContent = `${safePage} / ${total}`;
+    if (fsScrub) { fsScrub.max = String(total - 1); fsScrub.value = String(safePage - 1); }
+    if (fsPrevBtn) { fsPrevBtn.disabled = safePage === 1; fsPrevBtn.style.opacity = safePage === 1 ? "0.45" : "1"; }
+    if (fsNextBtn) fsNextBtn.textContent = safePage === total ? "Tutup" : "Berikutnya";
+
+    let task;
+    try {
+      const page = await pdfDoc.getPage(safePage);
+      if (version !== pdfRenderVersion || canvas !== document.getElementById("pdf-canvas")) return;
+      const baseViewport = page.getViewport({ scale: 1 });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const dlg = document.getElementById("media-fs-dialog");
+      const fsCanvas = document.getElementById("fs-pdf-canvas");
+      const fsStage = document.getElementById("fs-stage");
+      const isFsActive = Boolean(dlg && dlg.open && fsCanvas && fsStage);
+
+      if (isFsActive) {
+        const availW = Math.max(280, fsStage.clientWidth - 20);
+        const availH = Math.max(220, fsStage.clientHeight - 20);
+        let cssScale = availW / baseViewport.width;
+        if (mat.type === "PPT") {
+          cssScale = Math.min(availW / baseViewport.width, availH / baseViewport.height);
+        }
+        const fsViewport = page.getViewport({ scale: cssScale * dpr });
+        fsCanvas.width = fsViewport.width;
+        fsCanvas.height = fsViewport.height;
+        fsCanvas.style.width = `${Math.round(baseViewport.width * cssScale)}px`;
+        fsCanvas.style.height = `${Math.round(baseViewport.height * cssScale)}px`;
+        task = page.render({ canvasContext: fsCanvas.getContext("2d"), viewport: fsViewport });
+        pdfRenderTask = task;
+        await task.promise;
+        return;
+      }
+
+      const targetWidth = Math.max(260, wrap.clientWidth - 16);
+      const viewport = page.getViewport({ scale: (targetWidth / baseViewport.width) * dpr });
+
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.style.width = `${targetWidth}px`;
+      canvas.style.height = `${Math.round((viewport.height / viewport.width) * targetWidth)}px`;
+
+      task = page.render({ canvasContext: canvas.getContext("2d"), viewport });
+      pdfRenderTask = task;
+      await task.promise;
+      if (version !== pdfRenderVersion || canvas !== document.getElementById("pdf-canvas")) return;
+      if (statusEl) statusEl.style.display = "none";
+      canvas.style.display = "block";
+    } catch (err) {
+      if (version === pdfRenderVersion && err.name !== "RenderingCancelledException") {
+        if (statusEl) {
+          statusEl.style.display = "block";
+          statusEl.innerHTML = `Halaman gagal dimuat. Coba halaman lain atau <a href="${esc(mat.pdfUrl)}" target="_blank" rel="noopener">buka berkas langsung</a>.`;
+        }
+        if (fsStatus) {
+          fsStatus.hidden = false;
+          fsStatus.innerHTML = `Halaman gagal dimuat. Coba halaman lain atau <a href="${esc(mat.pdfUrl)}" target="_blank" rel="noopener">buka PDF langsung</a>.`;
+        }
+        showToast("Halaman gagal dimuat. Coba lagi atau buka berkas langsung.");
+      }
+    } finally {
+      if (pdfRenderTask === task) pdfRenderTask = null;
     }
   }
 
@@ -2464,7 +3208,8 @@
   }
 
   function startTaskUpload(taskId) {
-    if (!uploadFlow.selectedFile) return;
+    if (!uploadFlow.selectedFile || uploadFlow.stage !== "ready") return;
+    uploadFlow.errorMessage = "";
     uploadFlow.stage = "uploading";
     uploadFlow.progress = 12;
     render();
@@ -2674,21 +3419,55 @@
 
     if (target.dataset.slideStep !== undefined) {
       const found = findMaterialById(route.params.materialId || "imk-m3-ppt");
-      const total = found && found.material.slides ? found.material.slides.length : 1;
+      const mat = found && found.material;
+      const total = (mat && mat.pdfUrl && pdfState.url === mat.pdfUrl && pdfState.numPages) || (mat && mat.pageCount) || 1;
       const step = parseInt(target.dataset.slideStep, 10);
       if (step > 0 && currentSlideIdx >= total - 1) {
-        showToast("Materi selesai dibaca");
-        goBack("course-detail");
+        if (pdfState.fsOpen) {
+          closeDocFullscreen();
+        } else {
+          showToast("Materi selesai dibaca");
+          goBack("course-detail");
+        }
         return;
       }
       currentSlideIdx = Math.max(0, Math.min(total - 1, currentSlideIdx + step));
-      render();
+      if (mat && mat.pdfUrl) {
+        if (pdfDocCache[mat.pdfUrl]) renderPdfPage(mat, currentSlideIdx + 1);
+        else showToast("Memuat halaman yang dipilih...");
+      } else {
+        render();
+      }
+      return;
+    }
+
+    if (target.dataset.videoSkip !== undefined) {
+      const delta = parseInt(target.dataset.videoSkip, 10) || 0;
+      const vid = document.getElementById("real-video-el");
+      if (vid) {
+        const next = Math.max(0, Math.min(vid.duration || 0, (vid.currentTime || 0) + delta));
+        vid.currentTime = next;
+        videoState.currentSec = Math.floor(next);
+        syncVideoTimeEls(videoState.currentSec, null);
+        syncActiveChapter(videoState.currentSec);
+        scheduleVideoHudAutoHide();
+      }
       return;
     }
 
     if (target.dataset.videoSeek !== undefined) {
-      videoState.currentSec = parseInt(target.dataset.videoSeek, 10) || 0;
-      render();
+      const sec = parseInt(target.dataset.videoSeek, 10) || 0;
+      const vid = document.getElementById("real-video-el");
+      if (vid) {
+        const clamped = vid.duration ? Math.min(sec, Math.max(0, Math.floor(vid.duration) - 1)) : sec;
+        vid.currentTime = clamped;
+        videoState.currentSec = clamped;
+        syncActiveChapter(clamped);
+        if (vid.paused) vid.play().catch(() => {});
+      } else {
+        videoState.currentSec = sec;
+        render();
+      }
       return;
     }
 
@@ -2840,35 +3619,41 @@
         break;
       }
 
-      case "download-doc":
-        showToast(`Mengunduh ${target.dataset.file || "berkas"}...`);
+      case "video-toggle": {
+        const vid = document.getElementById("real-video-el");
+        if (vid) {
+          if (vid.paused) vid.play().catch(() => showToast("Ketuk tombol putar sekali lagi untuk memulai video"));
+          else vid.pause();
+        }
+        break;
+      }
+
+      case "video-mute": {
+        const vid = document.getElementById("real-video-el");
+        videoState.muted = !videoState.muted;
+        if (vid) vid.muted = videoState.muted;
+        document.querySelectorAll('[data-action="video-mute"]').forEach((b) => {
+          b.innerHTML = svgIcon(videoState.muted ? "volumeOff" : "volumeOn", 18, "#FFFFFF");
+        });
+        scheduleVideoHudAutoHide();
+        break;
+      }
+
+      case "video-fullscreen":
+        toggleVideoFullscreen();
         break;
 
-      case "video-toggle": {
-        const found = findMaterialById(route.params.materialId || "imk-m3-video");
-        const totalSec = found && found.material.durationSeconds ? found.material.durationSeconds : 760;
-        if (videoState.playing) {
-          clearInterval(videoState.timerId);
-          videoState.timerId = null;
-          videoState.playing = false;
-          render();
-        } else {
-          videoState.playing = true;
-          render();
-          videoState.timerId = setInterval(() => {
-            if (videoState.currentSec < totalSec) {
-              videoState.currentSec += 1;
-              const scrub = document.getElementById("video-scrubber");
-              const lbl = document.getElementById("video-cur-time");
-              if (scrub) scrub.value = videoState.currentSec;
-              if (lbl) lbl.textContent = ST.formatTimer(videoState.currentSec);
-            } else {
-              clearInterval(videoState.timerId);
-              videoState.playing = false;
-              render();
-            }
-          }, 1000);
-        }
+      case "open-doc-fs":
+        openDocFullscreen();
+        break;
+
+      case "close-doc-fs":
+        closeDocFullscreen();
+        break;
+
+      case "toggle-ppt-hud": {
+        const dlg = document.getElementById("media-fs-dialog");
+        if (dlg) dlg.classList.toggle("hud-hidden");
         break;
       }
 
@@ -2909,6 +3694,7 @@
 
       case "start-quiz":
         state.quiz.started = true;
+        if (!Number.isFinite(state.quiz.endsAt)) state.quiz.endsAt = Date.now() + state.quiz.remainingSeconds * 1000;
         ST.saveState(state);
         navigate("quiz-play", { origin: route.params.origin || "course-detail" }, { replace: true });
         break;
@@ -2919,6 +3705,26 @@
         activeOverlay = { type: "qnum-drawer" };
         renderOverlay();
         break;
+
+      case "confirm-exit-quiz":
+        activeOverlay = { type: "confirm-exit-quiz" };
+        renderOverlay();
+        break;
+
+      case "do-exit-quiz": {
+        const origin = route.params.origin || "course-detail";
+        activeOverlay = null;
+        while (
+          historyStack.length > 0 &&
+          ["quiz-intro", "quiz-play", "quiz-review"].includes(historyStack[historyStack.length - 1].name)
+        ) {
+          historyStack.pop();
+        }
+        if (origin === "course-detail") returnToCourseDetail("imk-a", true);
+        else navigate(origin, {}, { rootTab: origin === "tugas" || origin === "beranda" });
+        showToast("Jawaban tersimpan. Waktu kuis tetap berjalan.");
+        break;
+      }
 
       case "confirm-submit-quiz":
         activeOverlay = { type: "confirm-quiz" };
@@ -2931,6 +3737,12 @@
 
       case "toggle-reminder":
         state.settings.deadlineReminder = !state.settings.deadlineReminder;
+        ST.saveState(state);
+        render();
+        break;
+
+      case "toggle-dark-mode":
+        state.settings.darkMode = !state.settings.darkMode;
         ST.saveState(state);
         render();
         break;
@@ -2959,5 +3771,60 @@
     }
   });
 
+  // Sync native fullscreen exit, keyboard arrows, and responsive orientation resize
+  document.addEventListener("fullscreenchange", () => {
+    const player = document.getElementById("video-player");
+    if (player && !document.fullscreenElement && player.classList.contains("is-fullscreen")) {
+      player.classList.remove("is-fullscreen");
+      videoState.fullscreen = false;
+      unlockScreenOrientation();
+    }
+    const dlg = document.getElementById("media-fs-dialog");
+    if (dlg && dlg.open && !document.fullscreenElement && pdfState.nativeFullscreen) {
+      closeDocFullscreen();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const player = document.getElementById("video-player");
+      if (player && player.classList.contains("is-fullscreen")) toggleVideoFullscreen();
+    }
+    if (pdfState.fsOpen && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      const found = findMaterialById(route.params.materialId || "imk-m3-ppt");
+      if (!found || !found.material.pdfUrl || found.material.type !== "PPT") return;
+      const total = pdfState.numPages || found.material.pageCount || 1;
+      const step = e.key === "ArrowRight" ? 1 : -1;
+      currentSlideIdx = Math.max(0, Math.min(total - 1, currentSlideIdx + step));
+      renderPdfPage(found.material, currentSlideIdx + 1);
+    }
+  });
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (route.name === "ppt") {
+        const found = findMaterialById(route.params.materialId || "imk-m3-ppt");
+        if (found && found.material.pdfUrl && pdfDocCache[found.material.pdfUrl]) {
+          if (pdfState.fsOpen && found.material.type === "PDF") mountPdfScrollFullscreen(found.material);
+          else renderPdfPage(found.material, currentSlideIdx + 1);
+        }
+      }
+    }, 150);
+  });
+
+  const overlayDialog = document.getElementById("app-overlay-dialog");
+  if (overlayDialog) overlayDialog.addEventListener("close", () => {
+    if (overlayDialog.open) return;
+    activeOverlay = null;
+    document.getElementById("overlay-root").innerHTML = "";
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") startQuizTimer();
+  });
+  window.addEventListener("pageshow", startQuizTimer);
+
   render();
+  startQuizTimer();
 })();

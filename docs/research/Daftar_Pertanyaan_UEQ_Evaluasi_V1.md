@@ -37,10 +37,10 @@
 
 ## Bagian 2 · Hasil Mencoba Skenario Uji (6 Skenario)
 
-5. **`T1` · Membuka materi PPT** — *Buka IMK Kelas A → Pertemuan 3 → Slide Usability & Heuristik.*
-6. **`T2` · Membuka & memutar video pembahasan** — *Buka IMK Kelas A → Pertemuan 3 → Video studi kasus.*
+5. **`T1` · Membuka materi PPT** — *Buka IMK Kelas A → Pertemuan 3 → PPT From User Needs to Design (PDF.js viewer + unduh).*
+6. **`T2` · Membuka & memutar video kuliah** — *Buka IMK Kelas A → Pertemuan 1 → Video Pengenalan HCI (MP4), tekan Putar, dan pastikan video benar-benar berjalan.*
 7. **`T3` · Mengumpulkan tugas & mengecek bukti terkirim** — *Uji validasi berkas tidak sesuai → ganti berkas PDF valid → kirim → cek kartu bukti pengumpulan.*
-8. **`T4` · Mengerjakan kuis 5 soal (pilihan ganda + esai)** — *Kerjakan soal, pindah nomor lewat drawer, tinjau, dan kirim.*
+8. **`T4` · Mengerjakan kuis 10 soal IMK (8 pilihan ganda + 2 esai)** — *Kerjakan soal dalam 20 menit, pindah nomor lewat daftar soal, tinjau, dan kirim. Waktu tetap berjalan saat meninggalkan halaman.*
 9. **`K05` · Mencari kelas di katalog & memasukkan enrollment key** — *Bedakan status kelas dan uji alur bergabung dengan kunci kelas.*
 10. **`Cari Materi` · Mencari & memfilter materi lewat tab Cari Materi** — *Gunakan pencarian lintas kelas dan filter jenis berkas.*
 
@@ -66,7 +66,7 @@
 21. **`NV1`** Apakah ada kendala dalam memahami urutan langkah untuk menyelesaikan tugas dari awal hingga akhir?
 22. **`NV2`** Apakah ada kendala saat berpindah antarhalaman, kembali ke halaman sebelumnya, atau lompat antarsoal kuis?
 23. **`NV3`** Apakah responden kesulitan mengetahui sedang berada di halaman atau tahap mana (tab aktif, judul header, indikator soal)?
-24. **`NV4`** Apakah ada kendala dalam memahami nama menu navigasi utama (`Beranda`, `Kelas`, `Cari Materi`, `Aktivitas`)?
+24. **`NV4`** Apakah ada kendala dalam memahami nama menu navigasi utama (`Beranda`, `Kelas`, `Cari Materi`, `Tugas`)?
 
 ### 4/8 · Umpan Balik Sistem (`FB` · 6 Item)
 25. **`FB1`** Apakah ada kendala untuk mengetahui status terkini di aplikasi (sesi aktif, status kelas, status pengumpulan)?
@@ -94,7 +94,7 @@
 
 ### 8/8 · Personalisasi / Kustomisasi (`CUS` · 3 Item)
 41. **`CUS1`** Apakah ketiadaan opsi ganti bahasa aplikasi (mis. Indonesia / Inggris) menjadi kendala?
-42. **`CUS2`** Apakah ketiadaan opsi kustomisasi tampilan (mis. Mode Gelap / Dark Mode) menjadi kendala?
+42. **`CUS2`** Apakah opsi kustomisasi tampilan yang tersedia (Mode Gelap / Dark Mode di halaman Akun & Pengaturan) masih menimbulkan kendala?
 43. **`CUS3`** Apakah ketiadaan opsi mengubah ukuran huruf (kecil / sedang / besar) menjadi kendala?
 
 ---
@@ -106,3 +106,15 @@
     Opsi: Beranda & ringkasan tugas mendesak · Daftar kelas, pencarian kelas, & enrollment key · Detail kelas & pratinjau materi (PPT/PDF/Video) · Tab Cari Materi & filter berkas · Pengumpulan tugas, validasi error, & bukti terkirim · Tampilan & navigasi kuis (pilihan ganda & esai) · Pengaturan personalisasi (Dark Mode / ukuran huruf / bahasa) · Menu Bantuan / FAQ penggunaan · Tampilan visual, ikon, atau keterbacaan teks · Belum ada bagian yang perlu direvisi.
 45. **Masukan Terbuka** *(Paragraf · Opsional)*  
     *Bagian mana yang sudah terasa nyaman untuk dipertahankan, atau adakah saran fitur tambahan untuk iterasi berikutnya?*
+
+
+## Catatan Fasilitator · Revisi Teknis 29 November 2026
+
+Catatan ini melengkapi prosedur uji tanpa menambah atau mengubah 33 item penilaian UEQ. Google Form yang terhubung belum diperbarui otomatis; cocokkan instruksi form dengan dokumen ini sebelum sesi berikutnya.
+
+- **T1:** Pastikan slide benar-benar tampil. Uji layar penuh, perpindahan cepat dan kembali ke halaman biasa; catat halaman kosong, gambar terpotong atau nomor yang meloncat. Sebagai pemeriksaan teknis tambahan, buka PDF Pertemuan 4 dan gulir beberapa halaman.
+- **T2:** Sukses berarti video target benar-benar mulai diputar, bukan sekadar membuka halaman atau menekan tombol yang gagal memutar video. Checklist otomatis memakai event `playing`.
+- **T3:** Jelaskan bahwa pengiriman merupakan simulasi lokal. Bila peserta berpindah halaman ketika progress berjalan, pilihan berkas kembali siap dikirim dan dapat dicoba ulang. Bukti pengumpulan mencatat WIB; berkas tidak dikirim ke server.
+- **T4:** Sepuluh soal (8 pilihan ganda + 2 esai), dua puluh menit. Waktu terus berjalan saat keluar, reload atau berganti aplikasi. Saat waktu habis, jawaban tersimpan dikirim otomatis ketika aplikasi memproses waktu/aktif kembali.
+- **Aksesibilitas:** Periksa Tab/Shift+Tab tetap di dalam modal; Esc menutup modal dan mengembalikan fokus jika pemicunya masih ada.
+- **Kondisi uji:** Gunakan server HTTP(S), catat perangkat/browser, dan reset prototipe dari Akun sebelum responden berikutnya. Gambar preview desain bukan pengganti pengujian prototipe berjalan.

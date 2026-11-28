@@ -1,6 +1,6 @@
 # SPADA UNS Mobile — Design System & Hi-Fi Screens
 
-**Theme:** Light Only · **Viewport:** Mobile-First (`390×844`, responsive up to `430px`) · **Typography:** Plus Jakarta Sans  
+**Theme:** Light Default (Optional Dark Mode in `S15`) · **Viewport:** Mobile-First (`390×844`, responsive up to `430px`) · **Typography:** Plus Jakarta Sans
 **Workflow:** UX Research → Figma Design System (Variables & Components) → 25 Hi-Fi Screens → 1:1 CSS Custom Properties (`prototype/styles/tokens.css`)
 
 ---
@@ -11,7 +11,7 @@
 - **SPADA UNS Brand Identity:** Uses SPADA signature blue (`#0B63CE`) as the primary action accent paired with subtle UNS gold highlights (`#F4C62F`), avoiding dense full-blue legacy screens.
 - **Ergonomics & Accessibility:**
   - Minimum interactive touch target: **`44×44 px`** (`--touch-min`).
-  - Optional reading text scale (`[data-text-scale="large"]`) controllable from `S15 · Account & Settings`.
+  - Optional **Mode gelap (`[data-theme="dark"]`)** controllable exclusively from `S15 · Account & Settings` (Light theme remains the default).
   - Status cues combine icon, text label, and calm tinted pills (never color alone).
 
 ---
@@ -62,7 +62,7 @@
 
 ## 3. Hi-Fi Screen Previews (25 Frames · `390×844`)
 
-All frames are bound 1:1 to the Light Design System tokens above and cover the full `S01–S15` inventory plus interactive error, loading, empty, and confirmation states.
+These static Figma exports document the earlier visual baseline and cover the full `S01–S15` inventory plus interactive error, loading, empty, and confirmation states.
 
 ### Interactive Component States (Page 2)
 ![Interactive Component States](previews/page2_interactive_states.png)
@@ -81,3 +81,21 @@ All frames are bound 1:1 to the Light Design System tokens above and cover the f
 
 ### Row 5 — Supporting Empty, Enrollment & Confirmation States
 ![Row 5 — Supporting States](previews/row5_supporting_states.png)
+
+
+## 4. Current Interaction Specification · 29 November 2026
+
+The HTML prototype and [product specification](../docs/research/product-specification.md#7-interaction-reliability-contract-29-november-2026) define current behavior. PNG exports above are historical; they have not been regenerated, and no remote Figma file was edited in this revision.
+
+| Surface | Required behavior / states |
+| --- | --- |
+| `S08` PDF | Vertically scrolling pages with stable aspect ratios and no flex shrink. Keep the page counter tied to visible content; preserve the reading page after closing, reopening or resizing. Render nearby pages and release distant canvases. |
+| `S08` PPT | One slide fitted to the viewport, cancellable previous/next and scrubber rendering, no stale slide after fast navigation. |
+| Fullscreen | Native fullscreen on the viewer wrapper when available; viewport-sized native dialog fallback. Visible 44×44 px close control; Esc exits; orientation lock is optional. |
+| Material errors / downloads | Loading, recoverable error and direct-file fallback states. Download only real assets; text-only summaries show **Berkas belum tersedia**. |
+| `S10` interrupted upload | Return to **Berkas siap dikirim**, retain the selection within the session, explain the cancellation and offer **Kirim tugas** again. Do not leave a frozen progress bar. |
+| `S11–S14` quiz | **10 questions, 8 MCQ + 2 essay, 20 minutes**. Show that time continues outside the page; resume against the same deadline and submit on expiry. |
+| Sheets / confirmations | Native modal semantics, focus within the modal, initial focus on a field or safe action, Esc dismissal and focus return when the invoker still exists. |
+| Receipt / testing guide | Asia/Jakarta timestamps; T2 succeeds only after actual video playback begins. |
+
+For a future Figma refresh, update the relevant material, upload-recovery, quiz-instruction and confirmation frames against this table before exporting new previews. Keep the existing palette, type scale and spacing tokens.

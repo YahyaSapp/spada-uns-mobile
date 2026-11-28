@@ -29,10 +29,10 @@ Through **user interviews**, a **21-screen as-is audit** (`docs/benchmarks/SS Sp
 
 ## 2. Design System & Visual Direction
 
-Built end-to-end as a **Light-only Figma Design System** mapped **1:1** into CSS Custom Properties ([`prototype/styles/tokens.css`](prototype/styles/tokens.css)):
+Built end-to-end with a **Light-default Figma Design System** mapped **1:1** into CSS Custom Properties ([`prototype/styles/tokens.css`](prototype/styles/tokens.css)):
 
 - **Color Identity:** Calm neutral canvas (`#F8FAFC`) and elevated white cards (`#FFFFFF`), anchored by signature **SPADA UNS Blue** (`#0B63CE`) and subtle **UNS Gold** (`#F4C62F`) accents, plus muted semantic status pills (Success `#15803D`, Warning `#92400E`, Danger `#B91C1C`).
-- **Typography & Accessibility:** `Plus Jakarta Sans` scale (`H1 24px` down to `Eyebrow 11px`), mandatory **`44×44 px`** minimum touch targets, non-color-dependent status cues, and an optional **Large Reading Scale** toggle in `S15 · Account & Settings`.
+- **Typography & Accessibility:** `Plus Jakarta Sans` scale (`H1 24px` down to `Eyebrow 11px`), mandatory **`44×44 px`** minimum touch targets, non-color-dependent status cues, and an optional **Mode gelap (Dark Mode)** toggle placed in `S15 · Account & Settings`.
 
 Explore the complete token tables and component guidelines in **[`design/README.md`](design/README.md)**.
 
@@ -62,18 +62,37 @@ The **[Live Prototype](https://spada-uns-mobile-prototype.vercel.app/)** is a ze
 
 | Scenario | User Goal Verified in Prototype | Key Interactive Capabilities |
 | --- | --- | --- |
-| **T1 · Lecture Slides** | Locate `IMK — Kelas A` and open Meeting 3 PPT slides | Collapsible meeting accordion, slide-by-slide mobile viewer, download toast |
-| **T2 · Discussion Video** | Locate and play Meeting 3 mobile usability video | Interactive mock video player (play/pause, seek bar, elapsed duration) |
-| **T3 · Assignment Upload** | Trigger invalid file error, recover with valid PDF, submit & verify receipt | Real `<input type="file">` + quick dummy files, error banner, 0–100% upload bar, timestamped receipt card |
-| **T4 · Mobile Quiz** | Complete 5-question quiz (MCQ + long case + essay), jump via drawer, review & submit | Live `15:00` timer, question-number bottom sheet, essay textarea counter, review & confirmation screen |
-| **Supporting Flows** | Enroll via catalog key & discover cross-course materials | 3 catalog access states, enrollment key validation, real-time search + `PPT`/`PDF`/`Video` filter chips + empty state |
+| **T1 · Lecture Slides** | Locate `IMK — Kelas A` and open Meeting 3 PPT (`From User Needs to Design`) | Collapsible meeting accordion, real PDF.js slide viewer (68 slides + page scrubber), real `.pptx` download |
+| **T2 · Lecture Video** | Locate and play Meeting 1 HCI introduction video (`MP4`) | Real HTML5 `<video>` inside custom SPADA player UI (play/pause, seek bar, real duration, chapters) |
+| **T3 · Assignment Upload** | Trigger invalid file error, recover with valid PDF, submit & verify receipt | Real `<input type="file">` validation (`.pdf`, max 20 MB), error banner, simulated 0–100% upload bar, retry after interrupted navigation, WIB receipt card & unsubmit |
+| **T4 · Mobile Quiz** | Complete 10-question IMK quiz (8 MCQ + 2 Essay), jump via the question drawer, review & submit | Deadline-based `20:00` timer that continues across reload/navigation, current-question/progress indicator & 1–10 question-number drawer, essay textarea counter, review & confirmation screen |
+| **Supporting Flows** | Enroll via catalog key & discover materials / UNS courses | 3 catalog access states, hierarchical UNS filter, enrollment key validation, real-time search + `PPT`/`PDF`/`Video` filter chips + direct `Cari kelas di UNS` access from `S05` |
 
 ### Run Locally
 No build step is required—serve the `prototype/` directory with any static server:
 ```bash
 npx serve prototype
-# or open prototype/index.html directly in a mobile viewport (390×844)
+# Open the server URL in a mobile viewport (390×844); PDF.js needs HTTP(S).
 ```
+
+---
+
+### Reliability revision · 29 November 2026
+
+PDF fullscreen preserves page sizes and reading position, renders nearby pages only, and releases distant canvas buffers. Sheets and confirmations use native modal dialogs with keyboard focus containment. Only real assets offer downloads; T2 is recorded after the video starts playing. Saved state is validated before use, and receipt times use Asia/Jakarta.
+
+SSO, enrollment, assignment transfer, receipts and reminder preferences remain client-side demonstrations. The quiz uses a device-local deadline; this is not a secure examination system. Preview PNGs are earlier design exports and may differ from the current interactive prototype.
+
+### Verify locally
+
+```bash
+node --test tests/prototype.test.cjs
+node --check prototype/js/app.js
+node --check prototype/js/state.js
+node --check prototype/js/data.js
+```
+
+See [browser regression checklist](tests/README.md) and [current interaction contract](docs/research/product-specification.md#7-interaction-reliability-contract-29-november-2026).
 
 ---
 
@@ -111,4 +130,4 @@ spada-uns-mobile/
 
 ## 7. Team & Academic Attribution
 
-Developed by **Team 9 — Informatics, Universitas Sebelas Maret (UNS)** for the **Human-Computer Interaction (IMK)** Final Project (2026). All student profiles (`Raka Pratama`, `M0522048`), course rosters, assignments, and quiz items in the prototype are synthetic dummy data created strictly for usability testing.
+Developed by **Team 9 — Informatics, Universitas Sebelas Maret (UNS)** for the **Human-Computer Interaction (IMK)** Final Project (2026). All student profiles (`Yahya Saputra`, `L0123089`), course rosters, assignments, and quiz items in the prototype are synthetic dummy data created strictly for usability testing.

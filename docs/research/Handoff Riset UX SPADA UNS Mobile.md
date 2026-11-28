@@ -1,3 +1,5 @@
+> **Catatan implementasi 29 November 2026:** Dokumen ini menyimpan temuan riset dan rancangan awal. Perilaku prototipe terkini, termasuk kuis 10 soal/20 menit, pembaca materi dan pemulihan unggah, mengikuti [spesifikasi produk](product-specification.md#7-interaction-reliability-contract-29-november-2026). Temuan wawancara/as-is di bawah tetap dipertahankan sebagai bukti historis.
+
 # Handoff Riset UX SPADA UNS Mobile
 
 Proyek IMK · Riset kebutuhan pengguna dan audit tangkapan layar · Progres 24 November 2026
