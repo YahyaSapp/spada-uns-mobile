@@ -11,7 +11,7 @@ window.SPADA_DATA = {
     prodi: "S1 Informatika UNS",
     shortProdi: "Informatika UNS",
     faculty: "FATISDA",
-    email: "yahya.saputra@student.uns.ac.id",
+    email: "myahyasaputra444@student.uns.ac.id",
     semester: "Semester 5",
     academicYear: "Tahun akademik 2026/2027"
   },
@@ -537,6 +537,96 @@ window.SPADA_DATA = {
       }
     ]
   },
+
+  // V2 (P1 · CO6): Materi terbuka lintas mata kuliah Semester 5 S1 Informatika UNS
+  openMaterials: [
+    {
+      id: "open-ml-pdf",
+      courseId: "ml-a",
+      courseTitle: "Machine Learning",
+      courseLabel: "Machine Learning · Materi Terbuka",
+      courseLecturer: "Shaifudin Zuhdi",
+      courseKelas: "Kelas A",
+      isOpenResource: true,
+      type: "PDF",
+      title: "Pengantar Supervised Learning & Evaluasi Model",
+      meetingLabel: "Pertemuan 2 · Terbuka",
+      meta: "PDF · Materi Terbuka · 12 halaman",
+      size: "1.6 MB",
+      fileName: "ML_02_Supervised_Learning_Terbuka.pdf",
+      summary: "Ringkasan materi terbuka Machine Learning mencakup pemisahan data latih dan uji, metrik akurasi, presisi, recall, serta F1-score pada klasifikasi.",
+      contentParagraphs: [
+        "Materi terbuka ini disediakan lintas kelas untuk membantu mahasiswa Semester 5 S1 Informatika UNS memahami dasar pemodelan supervised learning sebelum mengikuti praktikum.",
+        "Pembahasan mencakup perbedaan regresi dan klasifikasi, pencegahan overfitting melalui validasi silang (k-fold cross-validation), serta interpretasi confusion matrix untuk dataset tidak seimbang.",
+        "Mahasiswa yang belum terdaftar di kelas Machine Learning tetap dapat membaca ringkasan ini sebagai referensi silang dari tab Cari Materi."
+      ]
+    },
+    {
+      id: "open-sister-ppt",
+      courseId: "sister-a",
+      courseTitle: "Sistem Terdistribusi",
+      courseLabel: "Sistem Terdistribusi · Materi Terbuka",
+      courseLecturer: "Winarno",
+      courseKelas: "Kelas A",
+      isOpenResource: true,
+      type: "PPT",
+      title: "Arsitektur Client-Server, RPC & Konsistensi Data",
+      meetingLabel: "Pertemuan 3 · Terbuka",
+      meta: "PPT · Materi Terbuka · 18 slide",
+      size: "2.1 MB",
+      fileName: "SISTER_03_Arsitektur_Terbuka.pptx",
+      summary: "Materi referensi terbuka tentang komunikasi antar-proses, Remote Procedure Call (RPC), replikasi, dan trade-off teorema CAP pada sistem terdistribusi.",
+      contentParagraphs: [
+        "Slide terbuka ini merangkum arsitektur layanan terdistribusi modern mulai dari model request-response, message queue, hingga layanan mikro.",
+        "Topik inti meliputi penanganan latensi jaringan, toleransi kegagalan (fault tolerance), serta keseimbangan antara konsistensi dan ketersediaan (CAP theorem).",
+        "Dapat diakses langsung lintas kelas melalui tab Cari Materi tanpa harus menunggu pendaftaran kelas selesai."
+      ]
+    },
+    {
+      id: "open-pcd-pdf",
+      courseId: "pcd-a",
+      courseTitle: "Pengolahan Citra Digital",
+      courseLabel: "Pengolahan Citra Digital · Materi Terbuka",
+      courseLecturer: "Heri Prasetyo",
+      courseKelas: "Kelas A",
+      isOpenResource: true,
+      type: "PDF",
+      title: "Operasi Piksel, Histogram & Peningkatan Kontras",
+      meetingLabel: "Pertemuan 2 · Terbuka",
+      meta: "PDF · Materi Terbuka · 14 halaman",
+      size: "1.9 MB",
+      fileName: "PCD_02_Histogram_Kontras_Terbuka.pdf",
+      summary: "Catatan terbuka Pengolahan Citra Digital mengenai representasi citra grayscale/RGB, perataan histogram (histogram equalization), dan filter spasial dasar.",
+      contentParagraphs: [
+        "Materi terbuka ini menjelaskan transformasi intensitas piksel seperti negatif citra, peregangan kontras, dan koreksi gamma untuk memperbaiki kualitas visual gambar.",
+        "Disertakan pula contoh perbandingan histogram sebelum dan sesudah perataan histogram agar mahasiswa dapat menganalisis sebaran tingkat keabuan secara cepat dari ponsel."
+      ]
+    }
+  ],
+
+  // V2 (P3 · HP1/HP3): Halaman Bantuan & FAQ untuk mahasiswa umum
+  faqItems: [
+    {
+      q: "Bagaimana cara mencari kelas dan memasukkan enrollment key?",
+      a: "Buka tab Kelas → ketuk Cari kelas di UNS. Gunakan tombol Filter cepat (FATISDA › S1 Informatika › Sem 5) atau pilih filter manual. Pada kartu kelas berlabel Memerlukan key, ketuk Gabung kelas lalu masukkan key dari dosen (tersedia tombol Isi key uji untuk mencoba langsung)."
+    },
+    {
+      q: "Apa syarat unggah berkas tugas dan bagaimana cara membatalkannya?",
+      a: "Tugas menerima berkas berformat .pdf dengan ukuran maksimal 20 MB. Setelah terkirim, bukti penerimaan berstempel waktu WIB tersimpan otomatis. Selama belum dinilai dosen, ketuk Batalkan pengumpulan (Unsubmit) untuk mengganti berkas."
+    },
+    {
+      q: "Bagaimana membaca PPT 68 slide, PDF 59 halaman, dan video di layar penuh?",
+      a: "Di pembaca materi, ketuk tombol Layar penuh pada pojok kanan atas kartu slide/dokumen. Pada mode PPT, ketuk sisi kiri/kanan layar atau geser scrubber untuk berpindah slide. Pada pemutar video, ketuk pokok bahasan untuk langsung melompat ke menit tertentu."
+    },
+    {
+      q: "Apakah jawaban dan waktu kuis tersimpan jika saya keluar sebentar?",
+      a: "Ya. Jawaban pilihan ganda dan esai tersimpan otomatis (auto-save) di perangkat. Namun, penghitung waktu mundur 20 menit tetap berjalan di latar belakang, jadi pastikan kembali dan kirim jawaban sebelum waktu habis."
+    },
+    {
+      q: "Bagaimana mengatur Mode Gelap atau Ukuran Teks Besar?",
+      a: "Ketuk tombol profil YS · Akun di pojok kanan atas layar mana pun. Di bagian Preferensi tampilan, aktifkan Mode gelap untuk kenyamanan malam hari atau Ukuran teks besar agar soal dan materi lebih mudah dibaca."
+    }
+  ],
 
   evaluationFormUrl: "https://forms.gle/Hwj5pgipVbVQouN66"
 };
