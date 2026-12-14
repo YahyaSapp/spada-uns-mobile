@@ -83,6 +83,16 @@
   --nav-height: 76px;
 }
 
+/* Optional Large Reading Text Scale controlled from S15 Account & Settings (V2 · P4) */
+[data-text-scale="large"] {
+  --text-h1: 26px;
+  --text-h2: 20px;
+  --text-h3: 17px;
+  --text-body: 16px;
+  --text-caption: 13.5px;
+  --text-eyebrow: 12px;
+}
+
 /* Optional Dark Mode controlled from S15 Account & Settings */
 [data-theme="dark"] {
   --bg-canvas: #0B1220;
