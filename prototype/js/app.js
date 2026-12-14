@@ -31,8 +31,9 @@
     semester: null
   };
 
-  // S05 Cari Materi — Filter mata kuliah + jenis berkas
+  // S05 Cari Materi — Filter cakupan (Semua / Kelas diikuti / Materi terbuka UNS) + mata kuliah + jenis berkas
   let openMatQuery = "";
+  let openMatScope = "Semua";
   let openMatCourseFilter = "Semua";
   let openMatFilter = "Semua";
 
@@ -324,12 +325,22 @@
     return list;
   }
 
+  function getAllDiscoverableMaterials() {
+    const enrolled = getEnrolledMaterials().map((m) => ({ ...m, isOpenResource: false }));
+    const openRes = (DATA.openMaterials || []).map((m) => ({ ...m, isOpenResource: true }));
+    return [...enrolled, ...openRes];
+  }
+
   function findMaterialById(materialId) {
     for (const c of DATA.courses) {
       for (const m of c.meetings) {
         const found = m.materials.find((x) => x.id === materialId);
         if (found) return { material: found, course: c };
       }
+    }
+    const openFound = (DATA.openMaterials || []).find((x) => x.id === materialId);
+    if (openFound) {
+      return { material: openFound, course: getCourseById(openFound.courseId) };
     }
     return null;
   }
@@ -751,9 +762,9 @@
           ${
             hasFilter
               ? `
-            <div class="filter-summary-bar">
+            <div class="filter-summary-bar is-active">
               <div style="min-width:0;">
-                <div class="eyebrow" style="font-size:10px; margin-bottom:2px;">FILTER AKTIF</div>
+                <div class="eyebrow" style="font-size:10px; margin-bottom:2px; color:var(--brand-spada-blue);">FILTER AKTIF · TERFILTER</div>
                 <div class="fw-bold" style="font-size:12.5px; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                   ${esc(f.faculty)} › ${esc(f.prodi)} › Sem ${f.semester}
                 </div>
@@ -775,6 +786,9 @@
                   <span>Pilih filter</span>
                 </button>
               </div>
+              <button class="btn btn-soft btn-sm btn-block" style="margin-top:10px; justify-content:center;" data-action="quick-apply-uns-filter">
+                <span>Filter cepat: FATISDA › S1 Informatika › Sem 5</span>
+              </button>
             </div>`
           }
 
@@ -846,7 +860,11 @@
                       <span class="pill pill-info">Memerlukan key</span>
                     </div>
                     <h3 style="margin:0 0 4px; font-size:15px; font-weight:700;">${esc(c.title)}</h3>
-                    <p class="secondary text-xs" style="margin:0 0 14px;">Dosen: <strong>${esc(c.lecturer)}</strong></p>
+                    <p class="secondary text-xs" style="margin:0 0 10px;">Dosen: <strong>${esc(c.lecturer)}</strong></p>
+                    <div class="enrol-card-hint">
+                      ${svgIcon("key", 14, "#0B63CE")}
+                      <span>Gunakan key dosen · contoh uji: <strong>${esc(c.enrollmentKey)}</strong></span>
+                    </div>
                     <button class="btn btn-soft btn-block" data-open-enrol="${c.id}">
                       ${svgIcon("key", 16, "#0B63CE")}
                       <span>Gabung kelas</span>
@@ -859,13 +877,16 @@
       </main>`;
   }
 
-  // S05 · Cari Materi (Filter Mata Kuliah diikuti + PPT/PDF/Video + Placeholder umum)
+  // S05 · Cari Materi V2 (P1 · CO6: Kelas diikuti + Materi Terbuka lintas mata kuliah UNS)
   function renderS05CariMateri() {
     const enrolledCourses = getEnrolledCourses();
-    const enrolledMats = getEnrolledMaterials();
+    const allMats = getAllDiscoverableMaterials();
+    const openCount = (DATA.openMaterials || []).length;
     const q = openMatQuery.trim().toLowerCase();
 
-    const list = enrolledMats.filter((m) => {
+    const list = allMats.filter((m) => {
+      if (openMatScope === "Kelas diikuti" && m.isOpenResource) return false;
+      if (openMatScope === "Materi terbuka" && !m.isOpenResource) return false;
       if (openMatCourseFilter !== "Semua" && m.courseId !== openMatCourseFilter) return false;
       if (openMatFilter !== "Semua" && m.type !== openMatFilter) return false;
       if (!q) return true;
@@ -875,15 +896,15 @@
     const activeCourseObj = openMatCourseFilter === "Semua" ? null : getCourseById(openMatCourseFilter);
     const activeFilterLabel = activeCourseObj
       ? `${activeCourseObj.title} (${activeCourseObj.kelas})`
-      : "Semua mata kuliah diikuti";
+      : "Semua mata kuliah";
 
     return `
       <main class="screen">
         <header class="tab-header">
           <div>
-            <div class="eyebrow">SPADA / MATERI SAYA</div>
+            <div class="eyebrow">SPADA / MATERI &amp; REFERENSI</div>
             <h1 class="page-title">Cari materi</h1>
-            <p class="page-subtitle">Materi dari kelas yang kamu ikuti</p>
+            <p class="page-subtitle">Materi kelas diikuti &amp; materi terbuka lintas kelas UNS</p>
           </div>
           ${renderProfileButton("on-light")}
         </header>
@@ -891,8 +912,17 @@
         <div class="screen-scroll with-bottom-nav">
           <label class="search-box">
             ${svgIcon("search", 17, "#64748B")}
-            <input id="openmat-search-input" type="search" value="${esc(openMatQuery)}" placeholder="Cari judul atau materi kelas Anda..." aria-label="Cari judul atau materi kelas Anda" />
+            <input id="openmat-search-input" type="search" value="${esc(openMatQuery)}" placeholder="Cari judul materi atau mata kuliah UNS..." aria-label="Cari judul materi atau mata kuliah UNS" />
           </label>
+
+          <div class="scope-tabs" role="tablist" aria-label="Cakupan materi">
+            ${["Semua", "Kelas diikuti", "Materi terbuka"]
+              .map(
+                (sc) =>
+                  `<button class="scope-tab ${openMatScope === sc ? "active" : ""}" data-openmat-scope="${sc}">${sc}</button>`
+              )
+              .join("")}
+          </div>
 
           <div class="filter-summary-bar" style="padding:10px 14px;">
             <div style="min-width:0;">
@@ -918,7 +948,7 @@
 
           <div class="section-head">
             <h2 class="section-title">Hasil materi (${list.length})</h2>
-            <span class="muted text-xs">${enrolledCourses.length} kelas diikuti</span>
+            <span class="muted text-xs">${enrolledCourses.length} diikuti · ${openCount} terbuka</span>
           </div>
 
           ${
@@ -926,7 +956,7 @@
               ? `
             <div class="card" style="text-align:center; padding:26px 20px;">
               <h3 style="margin:0 0 6px; font-size:15px;">Materi belum ditemukan</h3>
-              <p class="muted text-sm" style="margin:0 0 16px;">Coba kata kunci lain atau ubah filter mata kuliah dan jenis berkas.</p>
+              <p class="muted text-sm" style="margin:0 0 16px;">Coba kata kunci lain atau ubah filter cakupan, mata kuliah, dan jenis berkas.</p>
               <button class="btn btn-soft btn-block" data-action="reset-openmat">Reset filter</button>
             </div>`
               : `
@@ -940,6 +970,7 @@
                     <span class="material-title" style="display:block;">${esc(m.title)}</span>
                     <span class="material-source" style="display:block;">${esc(m.meetingLabel)} · ${esc(m.courseTitle)}</span>
                     <span class="material-meta" style="display:block;">${esc(m.meta)}</span>
+                    ${m.isOpenResource ? `<span class="open-resource-pill">Materi terbuka · Lintas kelas</span>` : ""}
                   </span>
                   ${svgIcon("chevronRight", 16, "#0B63CE")}
                 </button>`
@@ -1549,11 +1580,13 @@
                   <span id="video-total-time">${videoState.durationSec ? ST.formatTimer(videoState.durationSec) : esc(mat.durationLabel || "00:00")}</span>
                 </div>
                 <div class="video-bar-actions">
-                  <button id="video-mute-btn" class="video-icon-btn" data-action="video-mute" aria-label="Bisukan atau aktifkan suara">
-                    ${svgIcon(videoState.muted ? "volumeOff" : "volumeOn", 18, "#FFFFFF")}
+                  <button id="video-mute-btn" class="video-icon-btn labeled" data-action="video-mute" aria-label="Bisukan atau aktifkan suara">
+                    ${svgIcon(videoState.muted ? "volumeOff" : "volumeOn", 16, "#FFFFFF")}
+                    <span>${videoState.muted ? "Bisukan" : "Suara"}</span>
                   </button>
-                  <button class="video-icon-btn" data-action="video-fullscreen" aria-label="Buka layar penuh">
-                    ${svgIcon("fullscreen", 18, "#FFFFFF")}
+                  <button class="video-icon-btn labeled" data-action="video-fullscreen" aria-label="Buka layar penuh">
+                    ${svgIcon("fullscreen", 16, "#FFFFFF")}
+                    <span>Layar penuh</span>
                   </button>
                 </div>
               </div>
@@ -2041,7 +2074,7 @@
           </section>
 
           <section class="card">
-            <h3 style="margin:0 0 8px; font-size:14px; font-weight:700;">Preferensi &amp; pengujian</h3>
+            <h3 style="margin:0 0 8px; font-size:14px; font-weight:700;">Preferensi &amp; bantuan</h3>
             <div class="receipt-list">
               <div class="receipt-item row-between">
                 <span class="fw-bold" style="font-size:13.5px;">Pengingat tenggat tugas</span>
@@ -2050,6 +2083,20 @@
               <div class="receipt-item row-between">
                 <span class="fw-bold" style="font-size:13.5px;">Mode gelap</span>
                 <button class="toggle-switch ${state.settings.darkMode ? "on" : ""}" data-action="toggle-dark-mode" role="switch" aria-checked="${state.settings.darkMode}" aria-label="Mode gelap"></button>
+              </div>
+              <div class="receipt-item row-between">
+                <div>
+                  <span class="fw-bold" style="font-size:13.5px; display:block;">Ukuran teks besar</span>
+                  <span class="muted text-xs">Perbesar huruf materi &amp; soal kuis</span>
+                </div>
+                <button class="toggle-switch ${state.settings.largeText ? "on" : ""}" data-action="toggle-large-text" role="switch" aria-checked="${state.settings.largeText}" aria-label="Ukuran teks besar"></button>
+              </div>
+              <div class="receipt-item row-between">
+                <div>
+                  <span class="fw-bold" style="font-size:13.5px; display:block;">Bantuan &amp; FAQ</span>
+                  <span class="muted text-xs">Panduan unggah, kelas, kuis &amp; layar penuh</span>
+                </div>
+                <button class="section-link" data-action="open-faq">Buka ›</button>
               </div>
               <div class="receipt-item row-between">
                 <span class="fw-bold" style="font-size:13.5px;">Panduan uji T1–T4</span>
@@ -2063,7 +2110,7 @@
           </section>
 
           <section class="card">
-            <div class="fw-bold" style="font-size:13.5px;">SPADA UNS Mobile · Prototipe V1</div>
+            <div class="fw-bold" style="font-size:13.5px;">SPADA UNS Mobile · Prototipe V2</div>
             <div class="muted text-xs" style="margin-top:4px;">Kelompok 9 IMK · Informatika Universitas Sebelas Maret</div>
           </section>
 
@@ -2366,7 +2413,11 @@
             }
 
             <div style="margin-top:14px; padding:12px 14px; border-radius:12px; background:var(--bg-canvas); border:1px solid var(--border-subtle); font-size:12px; color:var(--text-secondary);">
-              Masukkan key kelas yang valid (contoh uji: <strong>${esc(course.enrollmentKey)}</strong>) untuk mendaftar ke kelas ini.
+              <div style="margin-bottom:8px;">Masukkan key kelas yang valid (contoh uji: <strong>${esc(course.enrollmentKey)}</strong>) untuk mendaftar ke kelas ini.</div>
+              <button class="btn btn-soft btn-sm" style="min-height:34px; padding:5px 12px; font-size:12px;" data-action="fill-demo-enrol-key" data-demo-key="${esc(course.enrollmentKey)}">
+                ${svgIcon("key", 14, "#0B63CE")}
+                <span>Coba isi key uji (${esc(course.enrollmentKey)})</span>
+              </button>
             </div>
 
             <div class="row-gap-2" style="margin-top:20px;">
@@ -2496,6 +2547,37 @@
       return;
     }
 
+    // Bantuan & FAQ Sheet (V2 · P3 · HP1/HP3)
+    if (activeOverlay.type === "faq") {
+      const items = DATA.faqItems || [];
+      root.innerHTML = `
+        <div class="sheet-backdrop" data-close-overlay="1">
+          <div class="sheet-panel" data-overlay-panel aria-label="Bantuan dan FAQ penggunaan SPADA UNS Mobile">
+            <div class="sheet-handle"></div>
+            <div class="row-between" style="margin-bottom:4px;">
+              <h2 style="margin:0; font-size:17.5px; font-weight:800;">Bantuan &amp; FAQ</h2>
+              <span class="pill pill-info">Panduan mahasiswa</span>
+            </div>
+            <p class="muted text-xs" style="margin:0 0 14px;">Jawaban cepat untuk kelas, materi, unggah tugas, kuis, dan tampilan layar.</p>
+
+            <div class="stack-2" style="margin-bottom:16px;">
+              ${items
+                .map(
+                  (it, idx) => `
+                <details class="faq-card" ${idx === 0 ? "open" : ""}>
+                  <summary>${esc(it.q)}</summary>
+                  <p class="faq-answer">${esc(it.a)}</p>
+                </details>`
+                )
+                .join("")}
+            </div>
+
+            <button class="btn btn-primary btn-block" data-action="close-overlay">Tutup bantuan</button>
+          </div>
+        </div>`;
+      return;
+    }
+
     // Floating Helper ("Panduan Uji T1–T4")
     if (activeOverlay.type === "helper") {
       const t = state.telemetry;
@@ -2556,6 +2638,7 @@
     if (pdfRenderTask) pdfRenderTask.cancel();
     if (pdfState.fsOpen) closeDocFullscreen();
     document.documentElement.dataset.theme = state.settings.darkMode ? "dark" : "light";
+    document.documentElement.dataset.textScale = state.settings.largeText ? "large" : "normal";
     const app = document.getElementById("app");
     let html = "";
     switch (route.name) {
@@ -3351,6 +3434,15 @@
       return;
     }
 
+    if (target.dataset.openmatScope) {
+      openMatScope = target.dataset.openmatScope;
+      openMatCourseFilter = "Semua";
+      state.telemetry.searchMaterialDone = true;
+      ST.saveState(state);
+      render();
+      return;
+    }
+
     if (target.dataset.pickTaskCourse) {
       taskCourseFilter = target.dataset.pickTaskCourse;
       activeOverlay = null;
@@ -3556,6 +3648,33 @@
         showToast(`Filter aktif: ${catalogFilterState.faculty} · ${catalogFilterState.prodi} · Sem ${catalogFilterState.semester}`);
         break;
 
+      case "quick-apply-uns-filter":
+        catalogFilterState = {
+          applied: true,
+          faculty: "FATISDA",
+          prodi: "S1 Informatika",
+          semester: 5
+        };
+        draftFilterState = { faculty: "FATISDA", prodi: "S1 Informatika", semester: 5 };
+        render();
+        showToast("Filter cepat aktif: FATISDA · S1 Informatika · Sem 5");
+        break;
+
+      case "fill-demo-enrol-key": {
+        const key = target.dataset.demoKey || "";
+        const inp = document.getElementById("enrol-key-input");
+        if (inp) {
+          inp.value = key;
+          inp.focus();
+        }
+        if (activeOverlay && activeOverlay.type === "enrol") {
+          activeOverlay.value = key;
+          activeOverlay.error = "";
+        }
+        showToast(`Key uji ${key} diisikan. Ketuk Gabung kelas untuk mencoba.`);
+        break;
+      }
+
       case "clear-uns-filter":
         catalogQuery = "";
         catalogFilterState = { applied: false, faculty: null, prodi: null, semester: null };
@@ -3584,6 +3703,7 @@
 
       case "reset-openmat":
         openMatQuery = "";
+        openMatScope = "Semua";
         openMatCourseFilter = "Semua";
         openMatFilter = "Semua";
         render();
@@ -3633,7 +3753,10 @@
         videoState.muted = !videoState.muted;
         if (vid) vid.muted = videoState.muted;
         document.querySelectorAll('[data-action="video-mute"]').forEach((b) => {
-          b.innerHTML = svgIcon(videoState.muted ? "volumeOff" : "volumeOn", 18, "#FFFFFF");
+          const isLabeled = b.classList.contains("labeled");
+          b.innerHTML = isLabeled
+            ? `${svgIcon(videoState.muted ? "volumeOff" : "volumeOn", 16, "#FFFFFF")}<span>${videoState.muted ? "Bisukan" : "Suara"}</span>`
+            : svgIcon(videoState.muted ? "volumeOff" : "volumeOn", 18, "#FFFFFF");
         });
         scheduleVideoHudAutoHide();
         break;
@@ -3747,6 +3870,18 @@
         render();
         break;
 
+      case "toggle-large-text":
+        state.settings.largeText = !state.settings.largeText;
+        ST.saveState(state);
+        render();
+        showToast(state.settings.largeText ? "Ukuran teks besar diaktifkan" : "Ukuran teks kembali normal");
+        break;
+
+      case "open-faq":
+        activeOverlay = { type: "faq" };
+        renderOverlay();
+        break;
+
       case "open-helper":
         activeOverlay = { type: "helper" };
         renderOverlay();
@@ -3758,6 +3893,7 @@
         catalogQuery = "";
         catalogFilterState = { applied: false, faculty: null, prodi: null, semester: null };
         openMatQuery = "";
+        openMatScope = "Semua";
         openMatCourseFilter = "Semua";
         openMatFilter = "Semua";
         taskCourseFilter = "Semua";

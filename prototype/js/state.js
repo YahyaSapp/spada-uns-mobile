@@ -31,7 +31,8 @@
       },
       settings: {
         deadlineReminder: true,
-        darkMode: false
+        darkMode: false,
+        largeText: false
       },
       telemetry: {
         t1Done: false,
@@ -59,8 +60,10 @@
         ? [...new Set(value.filter((id) => allowed.includes(id)))] : fallback;
       base.loggedIn = boolean(parsed.loggedIn, base.loggedIn);
       base.enrolledCourseIds = ids(parsed.enrolledCourseIds, data.courses.map((c) => c.id), base.enrolledCourseIds);
-      base.openedMaterialIds = ids(parsed.openedMaterialIds,
-        data.courses.flatMap((c) => c.meetings.flatMap((m) => m.materials.map((mat) => mat.id))), base.openedMaterialIds);
+      base.openedMaterialIds = ids(parsed.openedMaterialIds, [
+        ...data.courses.flatMap((c) => c.meetings.flatMap((m) => m.materials.map((mat) => mat.id))),
+        ...(data.openMaterials || []).map((mat) => mat.id)
+      ], base.openedMaterialIds);
       for (const group of ["settings", "telemetry"]) {
         Object.keys(base[group]).forEach((key) => {
           base[group][key] = boolean(parsed[group]?.[key], base[group][key]);
