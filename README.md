@@ -4,7 +4,7 @@
 
 [![Live Prototype](https://img.shields.io/badge/Live%20Prototype%20V2-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://spada-uns-mobile-prototype.vercel.app/)
 [![Screens](https://img.shields.io/badge/Hi--Fi%20Screens-25%20Frames%20(390×844)-0B63CE?style=flat-square)](design/README.md)
-[![Evaluation](https://img.shields.io/badge/UEQ%20V1%20Mean-1.09%20%2F%204.00%20(n%3D6)-15803D?style=flat-square)](docs/article/README.md)
+[![Evaluation](https://img.shields.io/badge/UEQ%20V1→V2-1.09→1.00%20(n%3D6)-15803D?style=flat-square)](docs/article/README.md)
 [![Manuscript](https://img.shields.io/badge/Paper-JTIIK%20(SINTA%202)-F4C62F?style=flat-square&logoColor=1E293B)](docs/article/SPADA_UNS_Mobile_JTIIK_Manuscript.docx)
 
 **[Try Live Prototype V2](https://spada-uns-mobile-prototype.vercel.app/)** · **[JTIIK Research Manuscript](docs/article/README.md)** · **[Design System & 25-Screen Spec](design/README.md)** · **[Product Specification](docs/research/product-specification.md)** · **[UX Research & Audit](docs/research/Handoff%20Riset%20UX%20SPADA%20UNS%20Mobile.md)**
@@ -95,17 +95,17 @@ See [current interaction contract](docs/research/product-specification.md#7-inte
 
 ---
 
-## 5. Formative Usability Evaluation (UEQ V1) & V2 UX Revisions (`P1–P4`)
+## 5. Iterative Usability Evaluation (V1 → V2) & UX Revisions (`P1–P4`)
 
-Formative evaluation with **6 UNS students (`P1–P6`, 27–30 November 2026)** combined 6 task scenarios (`T1–T4`, `K05` Catalog & Enrollment Key, Material Search) with an adapted **33-item Mobile Learning UEQ** (**Kumar & Chand, 2024**; **Nielsen, 1995** 1–4 severity scale, where `1.00` = no issue):
+A two-round within-subject formative evaluation with **6 UNS students (`P1–P6`)** combined 6 task scenarios (`T1–T4`, `K05` Catalog & Enrollment Key, Material Search) with an adapted **33-item Mobile Learning UEQ** (**Kumar & Chand, 2024**; **Nielsen, 1995** 1–4 severity scale, where `1.00` = no issue):
 
-- **Task Completion:** `100%` completed across all 6 scenarios (`T1`, `T2`, `T4` = `100%` smooth; `T3`, Material Search = `83.3%` smooth; `K05` Catalog & Enrollment Key = `50.0%` smooth, `0%` failed).
-- **Overall UEQ Severity:** **`1.09 / 4.00`** (`187 / 198 = 94.4%` rated `1 · No issue`; 5 of 8 dimensions—Navigation, Feedback, Visual, Consistency, Personalization—scored `1.00`).
+- **Round 1 (`V1`, 27–30 November 2026):** `100%` task completion across all 6 scenarios (`T1`, `T2`, `T4` = `100%` smooth; `T3`, Material Search = `83.3%` smooth; `K05` Catalog & Enrollment Key = `50.0%` smooth, `0%` failed) with an overall UEQ severity of **`1.09 / 4.00`** (`187 / 198 = 94.4%` rated `1 · No issue`).
 - **Four Implemented V2 Revisions (`P1–P4`):**
   1. **`P1 (CO6 · Mean 2.50)`** — Added a 3-way scope switcher (`Semua`, `Kelas diikuti`, `Materi terbuka`) and cross-course open Semester 5 resources in `Cari Materi` (`S05`).
   2. **`P2 (K05 · 50.0% smooth)`** — Added a 1-tap quick filter preset, high-contrast active filter cue, inline example enrollment key hints on locked course cards, and 1-tap demo key autofill in `Gabung kelas` (`S04`).
   3. **`P3 (HP1 · Mean 1.50)`** — Added a dedicated 5-topic accordion **Bantuan & FAQ** sheet in `S15 · Akun & pengaturan` separate from the evaluator test guide.
   4. **`P4 (CL · Mean 1.10)`** — Activated persistent **Ukuran teks besar** (`data-text-scale="large"`) in `S15` and added concise visible labels (`Suara`, `Layar penuh`) on media player controls.
+- **Round 2 (`V2`, 8 December 2026):** Within-subject re-evaluation raised smooth task completion to **`100.0%` (`6/6`)** across all six scenarios and reduced overall UEQ severity to **`1.00 / 4.00`** (`198 / 198 = 100.0%` issue-free ratings), while distilling five essential design aspects for university mobile learning platforms.
 
 ![Prototype V2 Implemented UX Revisions P1-P4](docs/article/figures/fig3_prototype_v2.png)
 
