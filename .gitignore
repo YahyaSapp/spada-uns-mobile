@@ -28,6 +28,10 @@ prototype/.netlify/
 node_modules/
 *.gs
 
+# --- Local Working Manuscript Drafts (Canonical manuscript is tracked in docs/article/) ---
+docs/article/*Draft*.docx
+docs/article/*.pdf
+
 # --- OS / System Files ---
 .DS_Store
 Thumbs.db
